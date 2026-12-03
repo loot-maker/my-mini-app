@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Работа в Telegram</title>
   <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg-color: #FFFFFA;
@@ -16,7 +17,7 @@
       --accent-text: #FFFFFA;
       --border-color: rgba(51, 49, 56, 0.12);
     }
-        @media (prefers-color-scheme: dark) {
+    @media (prefers-color-scheme: dark) {
       :root {
         --bg-color: #000103;
         --card-bg: #333138;
@@ -55,12 +56,13 @@
     .job-salary { font-size: 16px; font-weight: 700; color: var(--accent-color); margin-bottom: 8px; }
     .job-company { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
     .job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .tag { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 8px; background-color: rgba(51, 49, 56, 0.07); color: var(--text-dark); }
+    .tag { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 8px; background-color: rgba(142, 142, 147, 0.14); color: var(--text-dark); }
     .job-desc { font-size: 14px; line-height: 1.45; color: var(--text-dark); margin-bottom: 16px; }
     .primary-btn {
       width: 100%; padding: 14px; border-radius: 12px; border: none; background-color: var(--accent-color);
       color: var(--accent-text); font-size: 15px; font-weight: 700; cursor: pointer;
     }
+    .primary-btn:disabled { opacity: 0.6; }
     .label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 15px; display: none; }
     .bottom-nav {
@@ -87,7 +89,7 @@
       <button type="button" class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
     </div>
     <div class="job-list" id="jobList"></div>
-    <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено</div>
+    <div class="empty-state" id="emptyState">Вакансий пока нет</div>
   </div>
 
   <div id="screen-resume" class="tab-screen">
@@ -142,11 +144,18 @@
     <button type="button" class="nav-item" data-target="screen-post"><span class="nav-icon">➕</span><span>Разместить</span></button>
   </nav>
   <script>
+    const SUPABASE_URL = 'https://gppfxhdmaxszgxkmduyy.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwcGZ4aGRtYXhzemd4a21kdXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc5MTIsImV4cCI6MjExMTg1MzkxMn0.WCjfmXLH8AXfH8Syg3ZqT8d97rb9kxjWKgMdzVTKiNs';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor(tg.colorScheme === 'dark' ? '#000103' : '#FFFFFA');
+      if (tg.setHeaderColor) {
+        tg.setHeaderColor(tg.colorScheme === 'dark' ? '#000103' : '#FFFFFA');
+      }
       if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const user = tg.initDataUnsafe.user;
         document.getElementById('greeting').innerText = 'Привет, ' + user.first_name + '!';
@@ -167,38 +176,37 @@
       });
     });
 
-    const jobs = [
-      {
-        title: "Менеджер по работе с клиентами",
-        salary: "65 000 – 90 000 ₽",
-        company: "Онлайн-школа «Старт» • Удаленно",
-        tags: ["Удаленно", "Без опыта", "Гибкий график"],
-        categories: ["remote", "no-exp"],
-        desc: "Общение с учениками в чатах Telegram, помощь в выборе курсов. Обучаем с нуля за 3 дня.",
-        hrUsername: "telegram"
-      },
-      {
-        title: "Графический / Web-дизайнер",
-        salary: "80 000 – 120 000 ₽",
-        company: "Студия «Пиксель» • Москва / Удаленно",
-        tags: ["Удаленно", "Figma", "Полный день"],
-        categories: ["remote", "design"],
-        desc: "Создание карточек для маркетплейсов, баннеров и простых лендингов. Оплата дважды в месяц.",
-        hrUsername: "telegram"
-      },
-      {
-        title: "Frontend-разработчик (Junior)",
-        salary: "100 000 – 140 000 ₽",
-        company: "TechFlow • Удаленно",
-        tags: ["IT", "Удаленно", "React / JS"],
-        categories: ["remote", "it"],
-        desc: "Разработка интерфейсов и Telegram Mini Apps. Дружная команда, менторство от сеньоров.",
-        hrUsername: "telegram"
-      }
-    ];
-
+    let jobs = [];
     let currentFilter = 'all';
     let searchQuery = '';
+
+    const categoryNames = {
+      'remote': 'Удаленно',
+      'no-exp': 'Без опыта',
+      'it': 'IT и разработка',
+      'design': 'Дизайн и маркетинг'
+    };
+
+    // Загрузка вакансий из облачной базы Supabase
+    async function fetchJobs() {
+      const jobListEl = document.getElementById('jobList');
+      const emptyStateEl = document.getElementById('emptyState');
+      emptyStateEl.innerText = 'Загружаем свежие вакансии...';
+      emptyStateEl.style.display = 'block';
+
+      const { data, error } = await db
+        .from('jobs')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        emptyStateEl.innerText = 'Ошибка загрузки базы: ' + error.message;
+        return;
+      }
+
+      jobs = data || [];
+      renderJobs();
+    }
 
     function renderJobs() {
       const jobListEl = document.getElementById('jobList');
@@ -206,13 +214,14 @@
       jobListEl.innerHTML = '';
 
       const filtered = jobs.filter(job => {
-        const matchesFilter = currentFilter === 'all' || job.categories.includes(currentFilter);
-        const text = (job.title + ' ' + job.company + ' ' + job.desc).toLowerCase();
+        const matchesFilter = currentFilter === 'all' || job.category === currentFilter;
+        const text = ((job.title || '') + ' ' + (job.company || '') + ' ' + (job.desc || '')).toLowerCase();
         const matchesSearch = text.includes(searchQuery.toLowerCase());
         return matchesFilter && matchesSearch;
       });
 
       if (filtered.length === 0) {
+        emptyStateEl.innerText = 'Вакансий пока нет. Добавьте первую во вкладке «Разместить»!';
         emptyStateEl.style.display = 'block';
         return;
       }
@@ -221,14 +230,14 @@
       filtered.forEach(job => {
         const card = document.createElement('div');
         card.className = 'card';
-        const tagsHtml = job.tags.map(tag => '<span class="tag">' + tag + '</span>').join('');
+        const tagLabel = categoryNames[job.category] || 'Вакансия';
 
         card.innerHTML = 
-          '<div class="job-title">' + job.title + '</div>' +
-          '<div class="job-salary">' + job.salary + '</div>' +
-          '<div class="job-company">' + job.company + '</div>' +
-          '<div class="job-tags">' + tagsHtml + '</div>' +
-          '<div class="job-desc">' + job.desc + '</div>';
+          '<div class="job-title">' + (job.title || '') + '</div>' +
+          '<div class="job-salary">' + (job.salary || 'По договоренности') + '</div>' +
+          '<div class="job-company">' + (job.company || 'Прямой работодатель') + '</div>' +
+          '<div class="job-tags"><span class="tag">' + tagLabel + '</span></div>' +
+          '<div class="job-desc">' + (job.desc || '') + '</div>';
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -241,7 +250,7 @@
           if (savedRes && savedRes.title) {
             textMsg += '\n\nМое резюме: ' + savedRes.title + ' (' + savedRes.name + '). ' + savedRes.about;
           }
-          const url = 'tg://resolve?domain=' + job.hrUsername + '&text=' + encodeURIComponent(textMsg);
+          const url = 'tg://resolve?domain=' + job.hr_username + '&text=' + encodeURIComponent(textMsg);
           if (tg && tg.openTelegramLink) {
             tg.openTelegramLink(url);
           } else {
@@ -300,7 +309,9 @@
       }
     });
 
-    document.getElementById('publishJobBtn').addEventListener('click', function() {
+    // Отправка новой вакансии в облачную базу Supabase
+    document.getElementById('publishJobBtn').addEventListener('click', async function() {
+      const btn = this;
       const title = document.getElementById('postTitle').value.trim();
       const salary = document.getElementById('postSalary').value.trim();
       const company = document.getElementById('postCompany').value.trim();
@@ -314,29 +325,38 @@
         return;
       }
 
-      const categoryNames = { 'remote': 'Удаленно', 'no-exp': 'Без опыта', 'it': 'IT', 'design': 'Дизайн / Маркетинг' };
+      btn.disabled = true;
+      btn.innerText = 'Публикуем...';
 
-      jobs.unshift({
+      const { error } = await db.from('jobs').insert([{
         title: title,
         salary: salary || 'По договоренности',
         company: company || 'Прямой работодатель',
-        tags: [categoryNames[category], 'Новая'],
-        categories: [category],
+        category: category,
         desc: desc || 'Подробности при общении в Telegram.',
-        hrUsername: username
-      });
+        hr_username: username
+      }]);
+
+      btn.disabled = false;
+      btn.innerText = 'Опубликовать вакансию';
+
+      if (error) {
+        if (tg && tg.showAlert) tg.showAlert('Ошибка при сохранении: ' + error.message);
+        else alert('Ошибка: ' + error.message);
+        return;
+      }
 
       document.getElementById('postTitle').value = '';
       document.getElementById('postSalary').value = '';
       document.getElementById('postCompany').value = '';
       document.getElementById('postDesc').value = '';
 
-      renderJobs();
+      await fetchJobs();
       document.querySelector('.nav-item[data-target="screen-jobs"]').click();
     });
 
     loadResume();
-    renderJobs();
+    fetchJobs();
   </script>
 </body>
 </html>
