@@ -16,206 +16,146 @@
       --accent-text: #FFFFFA;
       --border-color: rgba(51, 49, 56, 0.12);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; padding-bottom: 90px; }
+    .header { margin-bottom: 16px; }
+    .header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .header p { font-size: 14px; color: var(--text-muted); }
+    .tab-screen { display: none; }
+    .tab-screen.active { display: block; }
+    .search-box, .input-field, .textarea-field, .select-field {
+      width: 100%; padding: 13px 16px; border-radius: 12px; border: 1.5px solid var(--border-color);
+      background-color: var(--card-bg); color: var(--text-main); font-size: 15px; outline: none; margin-bottom: 12px;
     }
-
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      padding: 16px;
-      padding-bottom: 40px;
-    }
-
-    .header {
-      margin-bottom: 16px;
-    }
-
-    .header h1 {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    .header p {
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-color);
-      background-color: var(--card-bg);
-      color: var(--text-main);
-      font-size: 15px;
-      outline: none;
-      margin-bottom: 12px;
-      transition: border-color 0.2s;
-    }
-
-    .search-box:focus {
-      border-color: var(--accent-color);
-    }
-
-    .search-box::placeholder {
-      color: var(--text-muted);
-      opacity: 0.7;
-    }
-
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
-
-    .filters::-webkit-scrollbar {
-      display: none;
-    }
-
+    .search-box:focus, .input-field:focus, .textarea-field:focus, .select-field:focus { border-color: var(--accent-color); }
+    .textarea-field { min-height: 90px; resize: vertical; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 8px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
     .filter-btn {
-      padding: 8px 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border-color);
-      background-color: var(--card-bg);
-      color: var(--text-dark);
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s;
+      padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border-color);
+      background-color: var(--card-bg); color: var(--text-dark); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
-
-    .filter-btn.active {
-      background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-color);
+    .filter-btn.active { background-color: var(--accent-color); color: var(--accent-text); border-color: var(--accent-color); }
+    .job-list { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 16px; box-shadow: 0 4px 12px rgba(0, 1, 3, 0.04); margin-bottom: 14px;
     }
-
-    .job-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .job-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .job-salary { font-size: 16px; font-weight: 700; color: var(--accent-color); margin-bottom: 8px; }
+    .job-company { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+    .job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 8px; background-color: rgba(51, 49, 56, 0.07); color: var(--text-dark); }
+    .job-desc { font-size: 14px; line-height: 1.45; color: var(--text-dark); margin-bottom: 16px; }
+    .primary-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none; background-color: var(--accent-color);
+      color: var(--accent-text); font-size: 15px; font-weight: 700; cursor: pointer;
     }
-
-    .job-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 4px 12px rgba(0, 1, 3, 0.04);
+    .label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 15px; display: none; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 10px 8px 18px; z-index: 100;
     }
-
-    .job-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
+    .nav-item {
+      background: none; border: none; display: flex; flex-direction: column; align-items: center;
+      gap: 4px; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; width: 33%;
     }
-
-    .job-salary {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent-color);
-      margin-bottom: 8px;
-    }
-
-    .job-company {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .job-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .tag {
-      font-size: 12px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background-color: rgba(51, 49, 56, 0.07);
-      color: var(--text-dark);
-    }
-
-    .job-desc {
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--text-dark);
-      margin-bottom: 16px;
-    }
-
-    .apply-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 12px;
-      border: none;
-      background-color: var(--accent-color);
-      color: var(--accent-text);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .apply-btn:active {
-      opacity: 0.85;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-muted);
-      font-size: 15px;
-      display: none;
-    }
+    .nav-item.active { color: var(--accent-color); }
+    .nav-icon { font-size: 20px; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <h1 id="greeting">Поиск работы</h1>
-    <p>Свежие вакансии прямо в Telegram</p>
+  <div id="screen-jobs" class="tab-screen active">
+    <div class="header"><h1 id="greeting">Поиск работы</h1><p>Свежие вакансии прямо в Telegram</p></div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Должность, навык или компания...">
+    <div class="filters" id="filters">
+      <button type="button" class="filter-btn active" data-filter="all">Все вакансии</button>
+      <button type="button" class="filter-btn" data-filter="remote">Удаленно</button>
+      <button type="button" class="filter-btn" data-filter="no-exp">Без опыта</button>
+      <button type="button" class="filter-btn" data-filter="it">IT и разработка</button>
+      <button type="button" class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
+    </div>
+    <div class="job-list" id="jobList"></div>
+    <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено</div>
   </div>
 
-  <input type="text" id="searchInput" class="search-box" placeholder="Должность, навык или компания...">
-
-  <div class="filters" id="filters">
-    <button type="button" class="filter-btn active" data-filter="all">Все вакансии</button>
-    <button type="button" class="filter-btn" data-filter="remote">Удаленно</button>
-    <button type="button" class="filter-btn" data-filter="no-exp">Без опыта</button>
-    <button type="button" class="filter-btn" data-filter="it">IT и разработка</button>
-    <button type="button" class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
+  <div id="screen-resume" class="tab-screen">
+    <div class="header"><h1>Мое резюме</h1><p>Заполните анкету для быстрых откликов</p></div>
+    <div id="savedResumeCard" class="card" style="display: none; border-color: var(--accent-color);">
+      <div style="font-size: 12px; color: var(--accent-color); font-weight: 700; margin-bottom: 4px;">АКТИВНОЕ РЕЗЮМЕ</div>
+      <div class="job-title" id="resDisplayTitle"></div>
+      <div class="job-salary" id="resDisplaySalary"></div>
+      <div class="job-company" id="resDisplayName"></div>
+      <div class="job-desc" id="resDisplayAbout" style="margin-bottom: 0;"></div>
+    </div>
+    <div class="card">
+      <label class="label">Ваше имя</label>
+      <input type="text" id="resName" class="input-field" placeholder="Например: Анна Смирнова">
+      <label class="label">Желаемая должность</label>
+      <input type="text" id="resTitle" class="input-field" placeholder="Например: Менеджер маркетплейсов">
+      <label class="label">Ожидаемая зарплата</label>
+      <input type="text" id="resSalary" class="input-field" placeholder="Например: от 70 000 ₽">
+      <label class="label">Опыт и ключевые навыки</label>
+      <textarea id="resAbout" class="textarea-field" placeholder="Расскажите коротко, что умеете делать..."></textarea>
+      <button type="button" class="primary-btn" id="saveResumeBtn">Сохранить резюме</button>
+    </div>
   </div>
 
-  <div class="job-list" id="jobList"></div>
-  <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено</div>
+  <div id="screen-post" class="tab-screen">
+    <div class="header"><h1>Новая вакансия</h1><p>Опубликуйте предложение для кандидатов</p></div>
+    <div class="card">
+      <label class="label">Название должности</label>
+      <input type="text" id="postTitle" class="input-field" placeholder="Например: SMM-специалист">
+      <label class="label">Зарплата</label>
+      <input type="text" id="postSalary" class="input-field" placeholder="Например: 60 000 – 85 000 ₽">
+      <label class="label">Компания и формат</label>
+      <input type="text" id="postCompany" class="input-field" placeholder="Например: Студия «Арт» • Удаленно">
+      <label class="label">Категория</label>
+      <select id="postCategory" class="select-field">
+        <option value="remote">Удаленно</option>
+        <option value="no-exp">Без опыта</option>
+        <option value="it">IT и разработка</option>
+        <option value="design">Дизайн и маркетинг</option>
+      </select>
+      <label class="label">Ваш ник в Telegram для связи (без @)</label>
+      <input type="text" id="postUsername" class="input-field" placeholder="Например: my_username">
+      <label class="label">Описание задач</label>
+      <textarea id="postDesc" class="textarea-field" placeholder="Что нужно делать, график, условия..."></textarea>
+      <button type="button" class="primary-btn" id="publishJobBtn">Опубликовать вакансию</button>
+    </div>
+  </div>
 
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-target="screen-jobs"><span class="nav-icon">💼</span><span>Вакансии</span></button>
+    <button type="button" class="nav-item" data-target="screen-resume"><span class="nav-icon">📄</span><span>Резюме</span></button>
+    <button type="button" class="nav-item" data-target="screen-post"><span class="nav-icon">➕</span><span>Разместить</span></button>
+  </nav>
   <script>
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) {
-        tg.setHeaderColor('#FFFFFA');
-      }
+      if (tg.setHeaderColor) tg.setHeaderColor('#FFFFFA');
       if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        document.getElementById('greeting').innerText = 'Привет, ' + tg.initDataUnsafe.user.first_name + '!';
+        const user = tg.initDataUnsafe.user;
+        document.getElementById('greeting').innerText = 'Привет, ' + user.first_name + '!';
+        document.getElementById('resName').value = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+        if (user.username) {
+          document.getElementById('postUsername').value = user.username;
+        }
       }
     }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(this.getAttribute('data-target')).classList.add('active');
+        window.scrollTo(0, 0);
+      });
+    });
 
     const jobs = [
       {
@@ -244,15 +184,6 @@
         categories: ["remote", "it"],
         desc: "Разработка интерфейсов и Telegram Mini Apps. Дружная команда, менторство от сеньоров.",
         hrUsername: "telegram"
-      },
-      {
-        title: "Ассистент руководителя",
-        salary: "50 000 – 70 000 ₽",
-        company: "Блогер и продюсер • Удаленно",
-        tags: ["Без опыта", "Удаленно", "Частичная занятость"],
-        categories: ["remote", "no-exp", "design"],
-        desc: "Ведение расписания, поиск подрядчиков, контроль дедлайнов и публикация постов.",
-        hrUsername: "telegram"
       }
     ];
 
@@ -279,8 +210,7 @@
 
       filtered.forEach(job => {
         const card = document.createElement('div');
-        card.className = 'job-card';
-
+        card.className = 'card';
         const tagsHtml = job.tags.map(tag => '<span class="tag">' + tag + '</span>').join('');
 
         card.innerHTML = 
@@ -292,14 +222,16 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'apply-btn';
+        btn.className = 'primary-btn';
         btn.innerText = 'Откликнуться';
         btn.onclick = function() {
-          if (tg && tg.HapticFeedback) {
-            tg.HapticFeedback.impactOccurred('medium');
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+          const savedRes = JSON.parse(localStorage.getItem('userResume') || 'null');
+          let textMsg = 'Здравствуйте! Меня заинтересовала вакансия «' + job.title + '».';
+          if (savedRes && savedRes.title) {
+            textMsg += '\n\nМое резюме: ' + savedRes.title + ' (' + savedRes.name + '). ' + savedRes.about;
           }
-          const message = encodeURIComponent('Здравствуйте! Меня заинтересовала вакансия «' + job.title + '».');
-          const url = 'https://t.me' + job.hrUsername + '?text=' + message;
+          const url = 'tg://resolve?domain=' + job.hrUsername + '&text=' + encodeURIComponent(textMsg);
           if (tg && tg.openTelegramLink) {
             tg.openTelegramLink(url);
           } else {
@@ -326,6 +258,74 @@
       });
     });
 
+    function loadResume() {
+      const saved = JSON.parse(localStorage.getItem('userResume') || 'null');
+      if (saved) {
+        document.getElementById('savedResumeCard').style.display = 'block';
+        document.getElementById('resDisplayTitle').innerText = saved.title;
+        document.getElementById('resDisplaySalary').innerText = saved.salary;
+        document.getElementById('resDisplayName').innerText = saved.name;
+        document.getElementById('resDisplayAbout').innerText = saved.about;
+
+        document.getElementById('resName').value = saved.name;
+        document.getElementById('resTitle').value = saved.title;
+        document.getElementById('resSalary').value = saved.salary;
+        document.getElementById('resAbout').value = saved.about;
+      }
+    }
+
+    document.getElementById('saveResumeBtn').addEventListener('click', function() {
+      const resumeData = {
+        name: document.getElementById('resName').value.trim() || 'Кандидат',
+        title: document.getElementById('resTitle').value.trim() || 'Специалист',
+        salary: document.getElementById('resSalary').value.trim() || 'По договоренности',
+        about: document.getElementById('resAbout').value.trim() || 'Готов приступить к работе.'
+      };
+      localStorage.setItem('userResume', JSON.stringify(resumeData));
+      loadResume();
+      if (tg && tg.showAlert) {
+        tg.showAlert('Резюме сохранено! Теперь оно будет автоматически прикрепляться к вашим откликам.');
+      } else {
+        alert('Резюме сохранено!');
+      }
+    });
+
+    document.getElementById('publishJobBtn').addEventListener('click', function() {
+      const title = document.getElementById('postTitle').value.trim();
+      const salary = document.getElementById('postSalary').value.trim();
+      const company = document.getElementById('postCompany').value.trim();
+      const category = document.getElementById('postCategory').value;
+      const username = document.getElementById('postUsername').value.trim().replace('@', '');
+      const desc = document.getElementById('postDesc').value.trim();
+
+      if (!title || !username) {
+        if (tg && tg.showAlert) tg.showAlert('Укажите хотя бы название должности и ваш ник в Telegram!');
+        else alert('Укажите название должности и ваш ник в Telegram!');
+        return;
+      }
+
+      const categoryNames = { 'remote': 'Удаленно', 'no-exp': 'Без опыта', 'it': 'IT', 'design': 'Дизайн / Маркетинг' };
+
+      jobs.unshift({
+        title: title,
+        salary: salary || 'По договоренности',
+        company: company || 'Прямой работодатель',
+        tags: [categoryNames[category], 'Новая'],
+        categories: [category],
+        desc: desc || 'Подробности при общении в Telegram.',
+        hrUsername: username
+      });
+
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postSalary').value = '';
+      document.getElementById('postCompany').value = '';
+      document.getElementById('postDesc').value = '';
+
+      renderJobs();
+      document.querySelector('.nav-item[data-target="screen-jobs"]').click();
+    });
+
+    loadResume();
     renderJobs();
   </script>
 </body>
