@@ -1,12 +1,320 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Мой первый мини-апп</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Работа в Telegram</title>
   <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #f4f5f7);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text-color: var(--tg-theme-text-color, #1c1c1e);
+      --hint-color: var(--tg-theme-hint-color, #8e8e93);
+      --button-color: var(--tg-theme-button-color, #2481cc);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--hint-color);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(142, 142, 147, 0.25);
+      background-color: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .search-box::placeholder {
+      color: var(--hint-color);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: none;
+      background-color: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background-color: var(--button-color);
+      color: var(--button-text);
+    }
+
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .job-card {
+      background-color: var(--secondary-bg);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .job-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .job-salary {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--button-color);
+      margin-bottom: 8px;
+    }
+
+    .job-company {
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-bottom: 10px;
+    }
+
+    .job-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: rgba(142, 142, 147, 0.12);
+      color: var(--text-color);
+    }
+
+    .job-desc {
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .apply-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--button-color);
+      color: var(--button-text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .apply-btn:active {
+      opacity: 0.85;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--hint-color);
+      font-size: 15px;
+      display: none;
+    }
+  </style>
 </head>
-<body style="background-color: white; text-align: center; padding-top: 50px; font-family: sans-serif;">
-  <h1>Привет! Это мой мини-апп</h1>
-  <p>Он успешно открылся внутри Telegram.</p>
+<body>
+
+  <div class="header">
+    <h1 id="greeting">Поиск работы</h1>
+    <p>Свежие вакансии прямо в Telegram</p>
+  </div>
+
+  <input type="text" id="searchInput" class="search-box" placeholder="Должность, навык или компания...">
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">Все вакансии</button>
+    <button class="filter-btn" data-filter="remote">Удаленно</button>
+    <button class="filter-btn" data-filter="no-exp">Без опыта</button>
+    <button class="filter-btn" data-filter="it">IT и разработка</button>
+    <button class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
+  </div>
+
+  <div class="job-list" id="jobList"></div>
+  <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено 😔</div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Подставляем имя пользователя из Telegram, если доступно
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const firstName = tg.initDataUnsafe.user.first_name;
+      document.getElementById('greeting').innerText = `Привет, ${firstName}!`;
+    }
+
+    // Тестовая база вакансий (позже заменим на настоящую базу данных)
+    const jobs = [
+      {
+        id: 1,
+        title: "Менеджер по работе с клиентами",
+        salary: "65 000 – 90 000 ₽",
+        company: "Онлайн-школа «Старт» • Удаленно",
+        tags: ["Удаленно", "Без опыта", "Гибкий график"],
+        categories: ["remote", "no-exp"],
+        desc: "Общение с учениками в чатах Telegram, помощь в выборе курсов. Обучаем с нуля за 3 дня.",
+        hrUsername: "telegram"
+      },
+      {
+        id: 2,
+        title: "Графический / Web-дизайнер",
+        salary: "80 000 – 120 000 ₽",
+        company: "Студия «Пиксель» • Москва / Удаленно",
+        tags: ["Удаленно", "Figma", "Полный день"],
+        categories: ["remote", "design"],
+        desc: "Создание карточек для маркетплейсов, баннеров и простых лендингов. Оплата дважды в месяц.",
+        hrUsername: "telegram"
+      },
+      {
+        id: 3,
+        title: "Frontend-разработчик (Junior)",
+        salary: "100 000 – 140 000 ₽",
+        company: "TechFlow • Удаленно",
+        tags: ["IT", "Удаленно", "React / JS"],
+        categories: ["remote", "it"],
+        desc: "Разработка интерфейсов и Telegram Mini Apps. Дружная команда, менторство от сеньоров.",
+        hrUsername: "telegram"
+      },
+      {
+        id: 4,
+        title: "Ассистент руководителя",
+        salary: "50 000 – 70 000 ₽",
+        company: "Блогер и продюсер • Удаленно",
+        tags: ["Без опыта", "Удаленно", "Частичная занятость"],
+        categories: ["remote", "no-exp", "design"],
+        desc: "Ведение расписания, поиск подрядчиков, контроль дедлайнов и публикация постов.",
+        hrUsername: "telegram"
+      }
+    ];
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    const jobListEl = document.getElementById('jobList');
+    const emptyStateEl = document.getElementById('emptyState');
+
+    function renderJobs() {
+      jobListEl.innerHTML = '';
+
+      const filtered = jobs.filter(job => {
+        const matchesFilter = currentFilter === 'all' || job.categories.includes(currentFilter);
+        const text = (job.title + ' ' + job.company + ' ' + job.desc).toLowerCase();
+        const matchesSearch = text.includes(searchQuery.toLowerCase());
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        emptyStateEl.style.display = 'block';
+        return;
+      } else {
+        emptyStateEl.style.display = 'none';
+      }
+
+      filtered.forEach(job => {
+        const card = document.createElement('div');
+        card.className = 'job-card';
+
+        const tagsHtml = job.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+
+        card.innerHTML = `
+          <div class="job-title">${job.title}</div>
+          <div class="job-salary">${job.salary}</div>
+          <div class="job-company">${job.company}</div>
+          <div class="job-tags">${tagsHtml}</div>
+          <div class="job-desc">${job.desc}</div>
+          <button class="apply-btn" onclick="applyJob('${job.title}', '${job.hrUsername}')">Откликнуться</button>
+        `;
+
+        jobListEl.appendChild(card);
+      });
+    }
+
+    // Функция отклика
+    function applyJob(jobTitle, hrUsername) {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
+      const message = encodeURIComponent(`Здравствуйте! Меня заинтересовала вакансия «${jobTitle}» из вашего мини-аппа.`);
+      tg.openTelegramLink(`https://t.me{hrUsername}?text=${message}`);
+    }
+
+    // Поиск по тексту
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderJobs();
+    });
+
+    // Переключение фильтров
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderJobs();
+      });
+    });
+
+    // Первый запуск отрисовки
+    renderJobs();
+  </script>
 </body>
 </html>
