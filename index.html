@@ -248,7 +248,8 @@
           if (savedRes && savedRes.title) {
             textMsg += '\n\nМое резюме: ' + savedRes.title + ' (' + savedRes.name + '). ' + savedRes.about;
           }
-          const url = 'tg://resolve?domain=' + job.hr_username + '&text=' + encodeURIComponent(textMsg);
+                    const cleanUser = (job.hr_username || '').replace('@', '').trim();
+          const url = 'https:/' + '/t.me/' + cleanUser + '?text=' + encodeURIComponent(textMsg);
           if (tg && tg.openTelegramLink) {
             tg.openTelegramLink(url);
           } else {
