@@ -84,7 +84,6 @@
       white-space: nowrap;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-      transition: all 0.2s;
     }
 
     .filter-btn.active {
@@ -158,10 +157,6 @@
       cursor: pointer;
     }
 
-    .apply-btn:active {
-      opacity: 0.85;
-    }
-
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -181,31 +176,28 @@
   <input type="text" id="searchInput" class="search-box" placeholder="Должность, навык или компания...">
 
   <div class="filters" id="filters">
-    <button class="filter-btn active" data-filter="all">Все вакансии</button>
-    <button class="filter-btn" data-filter="remote">Удаленно</button>
-    <button class="filter-btn" data-filter="no-exp">Без опыта</button>
-    <button class="filter-btn" data-filter="it">IT и разработка</button>
-    <button class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
+    <button type="button" class="filter-btn active" data-filter="all">Все вакансии</button>
+    <button type="button" class="filter-btn" data-filter="remote">Удаленно</button>
+    <button type="button" class="filter-btn" data-filter="no-exp">Без опыта</button>
+    <button type="button" class="filter-btn" data-filter="it">IT и разработка</button>
+    <button type="button" class="filter-btn" data-filter="design">Дизайн и маркетинг</button>
   </div>
 
   <div class="job-list" id="jobList"></div>
-  <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено 😔</div>
+  <div class="empty-state" id="emptyState">По вашему запросу ничего не найдено</div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-
-    // Подставляем имя пользователя из Telegram, если доступно
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      const firstName = tg.initDataUnsafe.user.first_name;
-      document.getElementById('greeting').innerText = `Привет, ${firstName}!`;
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        document.getElementById('greeting').innerText = 'Привет, ' + tg.initDataUnsafe.user.first_name + '!';
+      }
     }
 
-    // Тестовая база вакансий (позже заменим на настоящую базу данных)
     const jobs = [
       {
-        id: 1,
         title: "Менеджер по работе с клиентами",
         salary: "65 000 – 90 000 ₽",
         company: "Онлайн-школа «Старт» • Удаленно",
@@ -215,7 +207,6 @@
         hrUsername: "telegram"
       },
       {
-        id: 2,
         title: "Графический / Web-дизайнер",
         salary: "80 000 – 120 000 ₽",
         company: "Студия «Пиксель» • Москва / Удаленно",
@@ -225,7 +216,6 @@
         hrUsername: "telegram"
       },
       {
-        id: 3,
         title: "Frontend-разработчик (Junior)",
         salary: "100 000 – 140 000 ₽",
         company: "TechFlow • Удаленно",
@@ -235,7 +225,6 @@
         hrUsername: "telegram"
       },
       {
-        id: 4,
         title: "Ассистент руководителя",
         salary: "50 000 – 70 000 ₽",
         company: "Блогер и продюсер • Удаленно",
@@ -249,10 +238,9 @@
     let currentFilter = 'all';
     let searchQuery = '';
 
-    const jobListEl = document.getElementById('jobList');
-    const emptyStateEl = document.getElementById('emptyState');
-
     function renderJobs() {
+      const jobListEl = document.getElementById('jobList');
+      const emptyStateEl = document.getElementById('emptyState');
       jobListEl.innerHTML = '';
 
       const filtered = jobs.filter(job => {
@@ -265,55 +253,55 @@
       if (filtered.length === 0) {
         emptyStateEl.style.display = 'block';
         return;
-      } else {
-        emptyStateEl.style.display = 'none';
       }
+      emptyStateEl.style.display = 'none';
 
       filtered.forEach(job => {
         const card = document.createElement('div');
         card.className = 'job-card';
 
-        const tagsHtml = job.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+        const tagsHtml = job.tags.map(tag => '<span class="tag">' + tag + '</span>').join('');
 
-        card.innerHTML = `
-          <div class="job-title">${job.title}</div>
-          <div class="job-salary">${job.salary}</div>
-          <div class="job-company">${job.company}</div>
-          <div class="job-tags">${tagsHtml}</div>
-          <div class="job-desc">${job.desc}</div>
-          <button class="apply-btn" onclick="applyJob('${job.title}', '${job.hrUsername}')">Откликнуться</button>
-        `;
+        card.innerHTML = 
+          '<div class="job-title">' + job.title + '</div>' +
+          '<div class="job-salary">' + job.salary + '</div>' +
+          '<div class="job-company">' + job.company + '</div>' +
+          '<div class="job-tags">' + tagsHtml + '</div>' +
+          '<div class="job-desc">' + job.desc + '</div>';
 
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'apply-btn';
+        btn.innerText = 'Откликнуться';
+        btn.onclick = function() {
+          const message = encodeURIComponent('Здравствуйте! Меня заинтересовала вакансия «' + job.title + '».');
+          const url = 'https://t.me' + job.hrUsername + '?text=' + message;
+          if (tg && tg.openTelegramLink) {
+            tg.openTelegramLink(url);
+          } else {
+            window.open(url, '_blank');
+          }
+        };
+
+        card.appendChild(btn);
         jobListEl.appendChild(card);
       });
     }
 
-    // Функция отклика
-    function applyJob(jobTitle, hrUsername) {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('medium');
-      }
-      const message = encodeURIComponent(`Здравствуйте! Меня заинтересовала вакансия «${jobTitle}» из вашего мини-аппа.`);
-      tg.openTelegramLink(`https://t.me{hrUsername}?text=${message}`);
-    }
-
-    // Поиск по тексту
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    document.getElementById('searchInput').addEventListener('input', function(e) {
       searchQuery = e.target.value;
       renderJobs();
     });
 
-    // Переключение фильтров
     document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', function() {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
+        this.classList.add('active');
+        currentFilter = this.getAttribute('data-filter');
         renderJobs();
       });
     });
 
-    // Первый запуск отрисовки
     renderJobs();
   </script>
 </body>
