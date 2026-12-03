@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Работа в Telegram</title>
   <script src="https://telegram.org"></script>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg-color: #FFFFFA;
@@ -147,8 +146,6 @@
     const SUPABASE_URL = 'https://gppfxhdmaxszgxkmduyy.supabase.co/rest/v1/';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwcGZ4aGRtYXhzemd4a21kdXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc5MTIsImV4cCI6MjExMTg1MzkxMn0.WCjfmXLH8AXfH8Syg3ZqT8d97rb9kxjWKgMdzVTKiNs';
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -187,25 +184,25 @@
       'design': 'Дизайн и маркетинг'
     };
 
-    // Загрузка вакансий из облачной базы Supabase
+    // Прямой встроенный запрос к базе (без сторонних библиотек)
     async function fetchJobs() {
-      const jobListEl = document.getElementById('jobList');
       const emptyStateEl = document.getElementById('emptyState');
       emptyStateEl.innerText = 'Загружаем свежие вакансии...';
       emptyStateEl.style.display = 'block';
 
-      const { data, error } = await db
-        .from('jobs')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        emptyStateEl.innerText = 'Ошибка загрузки базы: ' + error.message;
-        return;
+      try {
+        const response = await fetch(SUPABASE_URL + '/rest/v1/jobs?select=*&order=created_at.desc', {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          }
+        });
+        if (!response.ok) throw new Error('Ошибка сервера: ' + response.status);
+        jobs = await response.json();
+        renderJobs();
+      } catch (err) {
+        emptyStateEl.innerText = 'Не удалось загрузить базу: ' + err.message;
       }
-
-      jobs = data || [];
-      renderJobs();
     }
 
     function renderJobs() {
@@ -245,7 +242,8 @@
         btn.innerText = 'Откликнуться';
         btn.onclick = function() {
           if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-          const savedRes = JSON.parse(localStorage.getItem('userResume') || 'null');
+          let savedRes = null;
+          try { savedRes = JSON.parse(localStorage.getItem('userResume') || 'null'); } catch(e) {}
           let textMsg = 'Здравствуйте! Меня заинтересовала вакансия «' + job.title + '».';
           if (savedRes && savedRes.title) {
             textMsg += '\n\nМое резюме: ' + savedRes.title + ' (' + savedRes.name + '). ' + savedRes.about;
@@ -278,19 +276,21 @@
     });
 
     function loadResume() {
-      const saved = JSON.parse(localStorage.getItem('userResume') || 'null');
-      if (saved) {
-        document.getElementById('savedResumeCard').style.display = 'block';
-        document.getElementById('resDisplayTitle').innerText = saved.title;
-        document.getElementById('resDisplaySalary').innerText = saved.salary;
-        document.getElementById('resDisplayName').innerText = saved.name;
-        document.getElementById('resDisplayAbout').innerText = saved.about;
+      try {
+        const saved = JSON.parse(localStorage.getItem('userResume') || 'null');
+        if (saved) {
+          document.getElementById('savedResumeCard').style.display = 'block';
+          document.getElementById('resDisplayTitle').innerText = saved.title;
+          document.getElementById('resDisplaySalary').innerText = saved.salary;
+          document.getElementById('resDisplayName').innerText = saved.name;
+          document.getElementById('resDisplayAbout').innerText = saved.about;
 
-        document.getElementById('resName').value = saved.name;
-        document.getElementById('resTitle').value = saved.title;
-        document.getElementById('resSalary').value = saved.salary;
-        document.getElementById('resAbout').value = saved.about;
-      }
+          document.getElementById('resName').value = saved.name;
+          document.getElementById('resTitle').value = saved.title;
+          document.getElementById('resSalary').value = saved.salary;
+          document.getElementById('resAbout').value = saved.about;
+        }
+      } catch(e) {}
     }
 
     document.getElementById('saveResumeBtn').addEventListener('click', function() {
@@ -300,16 +300,16 @@
         salary: document.getElementById('resSalary').value.trim() || 'По договоренности',
         about: document.getElementById('resAbout').value.trim() || 'Готов приступить к работе.'
       };
-      localStorage.setItem('userResume', JSON.stringify(resumeData));
+      try { localStorage.setItem('userResume', JSON.stringify(resumeData)); } catch(e) {}
       loadResume();
       if (tg && tg.showAlert) {
-        tg.showAlert('Резюме сохранено! Теперь оно будет автоматически прикрепляться к вашим откликам.');
+        tg.showAlert('Резюме сохранено!');
       } else {
         alert('Резюме сохранено!');
       }
     });
 
-    // Отправка новой вакансии в облачную базу Supabase
+    // Отправка новой вакансии прямым встроенным запросом
     document.getElementById('publishJobBtn').addEventListener('click', async function() {
       const btn = this;
       const title = document.getElementById('postTitle').value.trim();
@@ -328,31 +328,41 @@
       btn.disabled = true;
       btn.innerText = 'Публикуем...';
 
-      const { error } = await db.from('jobs').insert([{
-        title: title,
-        salary: salary || 'По договоренности',
-        company: company || 'Прямой работодатель',
-        category: category,
-        desc: desc || 'Подробности при общении в Telegram.',
-        hr_username: username
-      }]);
+      try {
+        const response = await fetch(SUPABASE_URL + '/rest/v1/jobs', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            title: title,
+            salary: salary || 'По договоренности',
+            company: company || 'Прямой работодатель',
+            category: category,
+            desc: desc || 'Подробности при общении в Telegram.',
+            hr_username: username
+          })
+        });
 
-      btn.disabled = false;
-      btn.innerText = 'Опубликовать вакансию';
+        if (!response.ok) throw new Error('Ошибка сохранения: ' + response.status);
 
-      if (error) {
-        if (tg && tg.showAlert) tg.showAlert('Ошибка при сохранении: ' + error.message);
-        else alert('Ошибка: ' + error.message);
-        return;
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postSalary').value = '';
+        document.getElementById('postCompany').value = '';
+        document.getElementById('postDesc').value = '';
+
+        await fetchJobs();
+        document.querySelector('.nav-item[data-target="screen-jobs"]').click();
+      } catch (err) {
+        if (tg && tg.showAlert) tg.showAlert(err.message);
+        else alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Опубликовать вакансию';
       }
-
-      document.getElementById('postTitle').value = '';
-      document.getElementById('postSalary').value = '';
-      document.getElementById('postCompany').value = '';
-      document.getElementById('postDesc').value = '';
-
-      await fetchJobs();
-      document.querySelector('.nav-item[data-target="screen-jobs"]').click();
     });
 
     loadResume();
