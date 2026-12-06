@@ -7,343 +7,228 @@
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg-color: #F4F7F5;
-      --card-bg: #FFFFFF;
-      --text-main: #18181B;
-      --text-dark: #333138;
-      --text-muted: #515052;
-      --accent-primary: #26A96C;
-      --accent-dark: #32936F;
-      --accent-bright: #2BC016;
-      --accent-text: #FFFFFF;
-      --border-color: rgba(51, 49, 56, 0.12);
-      --badge-bg: rgba(38, 169, 108, 0.12);
+      --bg: #F3F4F6; --card: #FFFFFF; --text: #18181B; --dark: #27272A; --muted: #71717A;
+      --btn-main: #27272A; --btn-text: #FFFFFF;
+      --green: #26A96C; --green-bg: rgba(38, 169, 108, 0.14);
+      --purple: #635BFF; --purple-bg: rgba(99, 91, 255, 0.14);
+      --orange: #D95D39; --orange-bg: rgba(217, 93, 57, 0.14);
+      --blue: #3B82F6; --blue-bg: rgba(59, 130, 246, 0.14);
+      --border: rgba(39, 39, 42, 0.1);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-color: #333138;
-        --card-bg: #515052;
-        --text-main: #FFFFFF;
-        --text-dark: #F4F4F5;
-        --text-muted: #D4D4D8;
-        --accent-primary: #26A96C;
-        --accent-dark: #32936F;
-        --accent-bright: #2BC016;
-        --accent-text: #FFFFFF;
-        --border-color: rgba(255, 255, 255, 0.12);
-        --badge-bg: rgba(43, 192, 22, 0.18);
+        --bg: #18181B; --card: #27272A; --text: #FAFAFA; --dark: #E4E4E7; --muted: #A1A1AA;
+        --btn-main: #FAFAFA; --btn-text: #18181B;
+        --border: rgba(255, 255, 255, 0.1);
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; padding-bottom: 92px; }
-
-    /* Шапка бренда НОК */
-    .brand-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand-logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; color: var(--text-main); }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--accent-bright); display: inline-block; }
-    .role-pill {
-      background-color: var(--badge-bg); color: var(--accent-primary); border: 1px solid var(--accent-primary);
-      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-
-    /* Экраны вкладок */
+    body { background: var(--bg); color: var(--text); padding: 16px 16px 92px; }
+    .brand-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand-logo { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 900; letter-spacing: 0.5px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+    .role-pill { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .tab-screen { display: none; }
     .tab-screen.active { display: block; }
     .page-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
-
-    /* Поиск и панель управления */
+    .page-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .search-box {
-      flex: 1; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border-color);
-      background-color: var(--card-bg); color: var(--text-main); font-size: 15px; outline: none;
-    }
-    .search-box:focus { border-color: var(--accent-primary); }
-    .filter-trigger-btn {
-      padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border-color);
-      background-color: var(--card-bg); color: var(--text-main); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
-    }
+    .search-box, .input-f, .textarea-f, .select-f { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; outline: none; }
+    .input-f, .textarea-f, .select-f { background: var(--bg); margin-bottom: 12px; }
+    .textarea-f { min-height: 80px; resize: vertical; }
+    .filter-btn { padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .sort-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
     .sort-row::-webkit-scrollbar { display: none; }
-    .chip-btn {
-      padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border-color);
-      background-color: var(--card-bg); color: var(--text-dark); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
-    .chip-btn.active { background-color: var(--accent-primary); color: var(--accent-text); border-color: var(--accent-primary); }
-
-    /* Карточки в ленте */
-    .card {
-      background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px;
-      padding: 16px; margin-bottom: 12px; position: relative; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-    .card-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
-    .fav-btn {
-      background: none; border: none; font-size: 20px; cursor: pointer; padding: 2px; line-height: 1;
-    }
-    .card-salary { font-size: 16px; font-weight: 800; color: var(--accent-primary); margin-bottom: 6px; }
-    .card-company { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+    .chip-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip-btn.active { background: var(--btn-main); color: var(--btn-text); border-color: var(--btn-main); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .fav-btn { background: none; border: none; cursor: pointer; padding: 2px; color: var(--muted); display: flex; align-items: center; }
+    .fav-btn.active { color: var(--orange); }
+    .card-salary { font-size: 16px; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+    .card-company { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .tag { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; background-color: rgba(128, 128, 128, 0.14); color: var(--text-dark); }
+    .tag { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: var(--blue-bg); color: var(--blue); }
+    .tag-purple { background: var(--purple-bg); color: var(--purple); }
+    .tag-orange { background: var(--orange-bg); color: var(--orange); }
+    .tag-green { background: var(--green-bg); color: var(--green); }
     .card-actions { display: flex; gap: 8px; margin-top: 8px; }
-
-    /* Кнопки */
-    .btn-primary {
-      flex: 1; padding: 12px; border-radius: 11px; border: none; background-color: var(--accent-primary);
-      color: var(--accent-text); font-size: 14px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .btn-primary:active { background-color: var(--accent-dark); }
+    .btn-primary { flex: 1; padding: 12px; border-radius: 11px; border: none; background: var(--btn-main); color: var(--btn-text); font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.5; }
-    .btn-secondary {
-      padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border-color);
-      background-color: transparent; color: var(--text-main); font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .btn-danger {
-      padding: 10px 14px; border-radius: 10px; border: none; background-color: rgba(239, 68, 68, 0.15);
-      color: #EF4444; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-
-    /* Статусы откликов */
-    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
-    .status-new { background: rgba(128, 128, 128, 0.18); color: var(--text-dark); }
-    .status-viewed { background: rgba(50, 147, 111, 0.2); color: var(--accent-primary); }
-    .status-invited { background: rgba(43, 192, 22, 0.22); color: var(--accent-bright); }
-    .status-rejected { background: rgba(239, 68, 68, 0.15); color: #EF4444; }
-
-    /* Статистика в профиле */
+    .btn-sec { padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-danger { padding: 10px 14px; border-radius: 10px; border: none; background: var(--orange-bg); color: var(--orange); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+    .st-new { background: var(--blue-bg); color: var(--blue); }
+    .st-invited { background: var(--green-bg); color: var(--green); }
+    .st-rejected { background: var(--orange-bg); color: var(--orange); }
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .stat-box { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; text-align: center; }
-    .stat-num { font-size: 24px; font-weight: 800; color: var(--accent-primary); }
-    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-    /* Формы */
-    .label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
-    .input-field, .textarea-field, .select-field {
-      width: 100%; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--border-color);
-      background-color: var(--bg-color); color: var(--text-main); font-size: 14px; outline: none; margin-bottom: 12px;
-    }
-    .textarea-field { min-height: 80px; resize: vertical; }
-
-    /* Выезжающая шторка (Детали / Фильтры / Форма) */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 200;
-      display: none; align-items: flex-end;
-    }
+    .stat-box-blue { background: var(--blue); color: #fff; border-radius: 14px; padding: 16px; }
+    .stat-box-purple { background: var(--purple); color: #fff; border-radius: 14px; padding: 16px; }
+    .stat-num { font-size: 26px; font-weight: 800; }
+    .stat-label { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .label { display: block; font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 5px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: none; align-items: flex-end; }
     .modal-overlay.open { display: flex; }
-    .modal-sheet {
-      background-color: var(--card-bg); width: 100%; max-height: 90vh; border-radius: 22px 22px 0 0;
-      padding: 20px 16px 32px; overflow-y: auto; position: relative;
-    }
+    .modal-sheet { background: var(--card); width: 100%; max-height: 90vh; border-radius: 22px 22px 0 0; padding: 20px 16px 32px; overflow-y: auto; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .close-btn { background: rgba(128,128,128,0.15); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--text-main); cursor: pointer; }
-    .detail-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
-    .detail-section h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
-    .detail-section p { font-size: 14px; line-height: 1.5; color: var(--text-dark); white-space: pre-line; }
-
-    /* Нижнее меню из 4 пунктов */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--card-bg);
-      border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 10px 4px 18px; z-index: 100;
-    }
-    .nav-item {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center;
-      gap: 4px; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; width: 25%;
-    }
-    .nav-item.active { color: var(--accent-primary); }
-    .nav-icon { font-size: 19px; }
-    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+    .close-btn { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer; }
+    .det-sec { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .det-sec h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .det-sec p { font-size: 14px; line-height: 1.5; color: var(--dark); white-space: pre-line; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 4px 18px; z-index: 100; }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; width: 25%; }
+    .nav-item.active { color: var(--text); }
+    .nav-item.active svg { stroke: var(--green); }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+    svg.ico { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    svg.ico-sm { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
   <div class="brand-bar">
     <div class="brand-logo"><span class="brand-dot"></span>НОК</div>
-    <button type="button" class="role-pill" id="roleSwitchBtn" onclick="toggleRole()">Режим: Соискатель</button>
+    <button type="button" class="role-pill" id="roleSwitchBtn">Режим: Соискатель</button>
   </div>
 
-  <!-- ВКЛАДКА 1: ПОИСК -->
   <div id="tab-search" class="tab-screen active">
     <div class="page-title" id="searchTitle">Поиск вакансий</div>
     <div class="page-subtitle" id="searchSubtitle">Подходящие предложения в Telegram</div>
-
     <div class="search-row">
       <input type="text" id="searchInput" class="search-box" placeholder="Должность, навык или компания...">
-      <button type="button" class="filter-trigger-btn" onclick="openModal('modal-filters')">⚙️ Фильтры</button>
+      <button type="button" class="filter-btn" id="openFltBtn">
+        <svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        <span>Фильтры</span>
+      </button>
     </div>
-
     <div class="sort-row" id="sortRow">
       <button type="button" class="chip-btn active" data-sort="default">По умолчанию</button>
       <button type="button" class="chip-btn" data-sort="new">Сначала новые</button>
       <button type="button" class="chip-btn" data-sort="salary">По зарплате</button>
     </div>
-
     <div id="mainList"></div>
   </div>
 
-  <!-- ВКЛАДКА 2: ИЗБРАННОЕ -->
   <div id="tab-favs" class="tab-screen">
     <div class="page-title">Избранное</div>
     <div class="page-subtitle">Сохраненные вами карточки</div>
     <div id="favList"></div>
   </div>
 
-  <!-- ВКЛАДКА 3: ОТКЛИКИ -->
   <div id="tab-apps" class="tab-screen">
     <div class="page-title" id="appsTitle">Мои отклики</div>
-    <div class="page-subtitle" id="appsSubtitle">Статусы ваших заявок без спама в личку</div>
+    <div class="page-subtitle" id="appsSubtitle">Статусы ваших заявок</div>
     <div id="appsList"></div>
   </div>
 
-  <!-- ВКЛАДКА 4: ПРОФИЛЬ (ЛИЧНЫЙ КАБИНЕТ) -->
   <div id="tab-profile" class="tab-screen">
     <div class="page-title" id="profileName">Личный кабинет</div>
-    <div class="page-subtitle" id="profileRoleText">Управление объявлениями и статистика</div>
-
+    <div class="page-subtitle">Управление объявлениями и статистика</div>
     <div class="stats-grid">
-      <div class="stat-box">
+      <div class="stat-box-blue">
         <div class="stat-num" id="statMyPosts">0</div>
-        <div class="stat-label" id="statPostsLabel">Моих объявлений</div>
+        <div class="stat-label">Моих объявлений</div>
       </div>
-      <div class="stat-box">
+      <div class="stat-box-purple">
         <div class="stat-num" id="statMyApps">0</div>
-        <div class="stat-label" id="statAppsLabel">Всего откликов</div>
+        <div class="stat-label">Всего откликов</div>
       </div>
     </div>
-
-    <button type="button" class="btn-primary" style="width: 100%; margin-bottom: 16px;" id="createNewBtn" onclick="openCreateModal()">
-      + Разместить резюме
-    </button>
-
-    <div style="font-size: 16px; font-weight: 700; margin-bottom: 10px;" id="myItemsTitle">Мои резюме</div>
+    <button type="button" class="btn-primary" style="width:100%;margin-bottom:16px;" id="createNewBtn">+ Разместить резюме</button>
+    <div style="font-size:16px;font-weight:700;margin-bottom:10px;" id="myItemsTitle">Мои резюме</div>
     <div id="myItemsList"></div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-item active" data-tab="tab-search"><span class="nav-icon">🔍</span><span>Поиск</span></button>
-    <button type="button" class="nav-item" data-tab="tab-favs"><span class="nav-icon">❤️</span><span>Избранное</span></button>
-    <button type="button" class="nav-item" data-tab="tab-apps"><span class="nav-icon">📩</span><span>Отклики</span></button>
-    <button type="button" class="nav-item" data-tab="tab-profile"><span class="nav-icon">👤</span><span>Профиль</span></button>
+    <button type="button" class="nav-item active" data-tab="tab-search">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Поиск</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-favs">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+      <span>Избранное</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-apps">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+      <span>Отклики</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-profile">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Профиль</span>
+    </button>
   </nav>
-
-  <!-- ШТОРКА 1: ПОДРОБНАЯ КАРТОЧКА -->
-  <div id="modal-detail" class="modal-overlay" onclick="closeModalOnBg(event, 'modal-detail')">
+  <div id="modal-detail" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-top">
         <span class="tag" id="detCategory">Категория</span>
-        <button type="button" class="close-btn" onclick="closeModal('modal-detail')">✕</button>
+        <button type="button" class="close-btn" data-close="modal-detail"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <div id="detailContent"></div>
     </div>
   </div>
 
-  <!-- ШТОРКА 2: УМНЫЕ ФИЛЬТРЫ -->
-  <div id="modal-filters" class="modal-overlay" onclick="closeModalOnBg(event, 'modal-filters')">
+  <div id="modal-filters" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-top">
         <h3>Фильтры поиска</h3>
-        <button type="button" class="close-btn" onclick="closeModal('modal-filters')">✕</button>
+        <button type="button" class="close-btn" data-close="modal-filters"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-      <label class="label">Сфера деятельности</label>
-      <select id="fltCategory" class="select-field">
-        <option value="all">Все сферы</option>
-        <option value="remote">Удаленная работа</option>
-        <option value="no-exp">Без опыта / Начало карьеры</option>
-        <option value="it">IT и разработка</option>
-        <option value="design">Дизайн и маркетинг</option>
+      <label class="label">Сфера</label>
+      <select id="fltCategory" class="select-f">
+        <option value="all">Все сферы</option><option value="remote">Удаленно</option><option value="no-exp">Без опыта</option><option value="it">IT</option><option value="design">Дизайн и маркетинг</option>
       </select>
       <label class="label">Опыт работы</label>
-      <select id="fltExp" class="select-field">
-        <option value="all">Любой опыт</option>
-        <option value="Без опыта">Без опыта</option>
-        <option value="От 1 года">От 1 года</option>
-        <option value="От 3 лет">От 3 лет</option>
+      <select id="fltExp" class="select-f">
+        <option value="all">Любой опыт</option><option value="Без опыта">Без опыта</option><option value="От 1 года">От 1 года</option><option value="От 3 лет">От 3 лет</option>
       </select>
-      <label class="label">График работы</label>
-      <select id="fltSchedule" class="select-field">
-        <option value="all">Любой график</option>
-        <option value="Удаленно">Удаленно</option>
-        <option value="Полный день">Полный день</option>
-        <option value="Гибкий график">Гибкий график</option>
+      <label class="label">График</label>
+      <select id="fltSchedule" class="select-f">
+        <option value="all">Любой график</option><option value="Удаленно">Удаленно</option><option value="Полный день">Полный день</option><option value="Гибкий график">Гибкий график</option>
       </select>
-      <div style="display: flex; gap: 10px; margin-top: 8px;">
-        <button type="button" class="btn-secondary" onclick="resetFilters()">Сбросить</button>
-        <button type="button" class="btn-primary" onclick="applyFilters()">Показать результаты</button>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="button" class="btn-sec" id="resetFltBtn">Сбросить</button>
+        <button type="button" class="btn-primary" id="applyFltBtn">Применить</button>
       </div>
     </div>
   </div>
 
-  <!-- ШТОРКА 3: СОЗДАНИЕ ВАКАНСИИ -->
-  <div id="modal-post-job" class="modal-overlay" onclick="closeModalOnBg(event, 'modal-post-job')">
+  <div id="modal-post-job" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-top">
         <h3>Новая вакансия</h3>
-        <button type="button" class="close-btn" onclick="closeModal('modal-post-job')">✕</button>
+        <button type="button" class="close-btn" data-close="modal-post-job"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-      <label class="label">Название должности *</label>
-      <input type="text" id="jobTitleIn" class="input-field" placeholder="Например: Менеджер по продажам">
-      <label class="label">Зарплата (укажите цифрами для сортировки)</label>
-      <input type="text" id="jobSalaryIn" class="input-field" placeholder="Например: 80 000 ₽">
-      <label class="label">Компания и город</label>
-      <input type="text" id="jobCompanyIn" class="input-field" placeholder="Например: Студия НОК • Уфа / Удаленно">
+      <label class="label">Должность *</label><input type="text" id="jobTitleIn" class="input-f" placeholder="Менеджер по продажам">
+      <label class="label">Зарплата</label><input type="text" id="jobSalaryIn" class="input-f" placeholder="80 000 ₽">
+      <label class="label">Компания и город</label><input type="text" id="jobCompanyIn" class="input-f" placeholder="Студия НОК • Удаленно">
       <label class="label">Сфера</label>
-      <select id="jobCatIn" class="select-field">
-        <option value="remote">Удаленно</option>
-        <option value="no-exp">Без опыта</option>
-        <option value="it">IT и разработка</option>
-        <option value="design">Дизайн и маркетинг</option>
-      </select>
-      <label class="label">Требуемый опыт</label>
-      <select id="jobExpIn" class="select-field">
-        <option value="Без опыта">Без опыта</option>
-        <option value="От 1 года">От 1 года</option>
-        <option value="От 3 лет">От 3 лет</option>
-      </select>
-      <label class="label">График работы</label>
-      <select id="jobSchedIn" class="select-field">
-        <option value="Удаленно">Удаленно</option>
-        <option value="Полный день">Полный день</option>
-        <option value="Гибкий график">Гибкий график</option>
-      </select>
-      <label class="label">Обязанности (что нужно делать)</label>
-      <textarea id="jobDescIn" class="textarea-field" placeholder="Опишите основные задачи..."></textarea>
-      <label class="label">Требования к кандидату</label>
-      <textarea id="jobReqIn" class="textarea-field" placeholder="Какими навыками нужно владеть..."></textarea>
-      <label class="label">Условия работы</label>
-      <textarea id="jobCondIn" class="textarea-field" placeholder="Выплаты, обучение, бонусы..."></textarea>
-      <label class="label">Ваш ник в Telegram (для связи после приглашения) *</label>
-      <input type="text" id="jobUserIn" class="input-field" placeholder="Например: my_username">
-      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
-        Запрещено указывать требования к полу, возрасту и размещать сомнительные схемы заработка.
-      </p>
-      <button type="button" class="btn-primary" style="width: 100%;" id="submitJobBtn">Опубликовать вакансию</button>
+      <select id="jobCatIn" class="select-f"><option value="remote">Удаленно</option><option value="no-exp">Без опыта</option><option value="it">IT</option><option value="design">Дизайн и маркетинг</option></select>
+      <label class="label">Опыт</label>
+      <select id="jobExpIn" class="select-f"><option value="Без опыта">Без опыта</option><option value="От 1 года">От 1 года</option><option value="От 3 лет">От 3 лет</option></select>
+      <label class="label">График</label>
+      <select id="jobSchedIn" class="select-f"><option value="Удаленно">Удаленно</option><option value="Полный день">Полный день</option><option value="Гибкий график">Гибкий график</option></select>
+      <label class="label">Обязанности</label><textarea id="jobDescIn" class="textarea-f"></textarea>
+      <label class="label">Требования</label><textarea id="jobReqIn" class="textarea-f"></textarea>
+      <label class="label">Условия</label><textarea id="jobCondIn" class="textarea-f"></textarea>
+      <label class="label">Ваш ник в Telegram *</label><input type="text" id="jobUserIn" class="input-f" placeholder="my_username">
+      <button type="button" class="btn-primary" style="width:100%;" id="submitJobBtn">Опубликовать</button>
     </div>
   </div>
 
-  <!-- ШТОРКА 4: СОЗДАНИЕ РЕЗЮМЕ -->
-  <div id="modal-post-res" class="modal-overlay" onclick="closeModalOnBg(event, 'modal-post-res')">
+  <div id="modal-post-res" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-top">
         <h3>Мое резюме</h3>
-        <button type="button" class="close-btn" onclick="closeModal('modal-post-res')">✕</button>
+        <button type="button" class="close-btn" data-close="modal-post-res"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-      <label class="label">Ваше имя *</label>
-      <input type="text" id="resNameIn" class="input-field" placeholder="Например: Алина Валиева">
-      <label class="label">Желаемая должность *</label>
-      <input type="text" id="resTitleIn" class="input-field" placeholder="Например: Графический дизайнер">
-      <label class="label">Ожидаемая зарплата</label>
-      <input type="text" id="resSalaryIn" class="input-field" placeholder="Например: 75 000 ₽">
-      <label class="label">Сфера деятельности</label>
-      <select id="resCatIn" class="select-field">
-        <option value="remote">Удаленно</option>
-        <option value="no-exp">Без опыта</option>
-        <option value="it">IT и разработка</option>
-        <option value="design">Дизайн и маркетинг</option>
-      </select>
-      <label class="label">Опыт, навыки и о себе</label>
-      <textarea id="resAboutIn" class="textarea-field" placeholder="Расскажите о своем опыте, проектах и сильных сторонах..."></textarea>
-      <label class="label">Ваш ник в Telegram *</label>
-      <input type="text" id="resUserIn" class="input-field" placeholder="Например: alina_design">
-      <button type="button" class="btn-primary" style="width: 100%;" id="submitResBtn">Сохранить и опубликовать</button>
+      <label class="label">Ваше имя *</label><input type="text" id="resNameIn" class="input-f">
+      <label class="label">Желаемая должность *</label><input type="text" id="resTitleIn" class="input-f">
+      <label class="label">Ожидаемая зарплата</label><input type="text" id="resSalaryIn" class="input-f">
+      <label class="label">Сфера</label>
+      <select id="resCatIn" class="select-f"><option value="remote">Удаленно</option><option value="no-exp">Без опыта</option><option value="it">IT</option><option value="design">Дизайн и маркетинг</option></select>
+      <label class="label">Опыт и навыки</label><textarea id="resAboutIn" class="textarea-f"></textarea>
+      <label class="label">Ваш ник в Telegram *</label><input type="text" id="resUserIn" class="input-f">
+      <button type="button" class="btn-primary" style="width:100%;" id="submitResBtn">Сохранить и опубликовать</button>
     </div>
   </div>
   <script>
@@ -351,609 +236,261 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwcGZ4aGRtYXhzemd4a21kdXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc5MTIsImV4cCI6MjExMTg1MzkxMn0.WCjfmXLH8AXfH8Syg3ZqT8d97rb9kxjWKgMdzVTKiNs';
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
-    let currentUser = { id: 'guest_user', name: 'Гость', username: '' };
-
+    let user = { id: 'guest', name: 'Гость', username: '' };
     if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) {
-        tg.setHeaderColor(tg.colorScheme === 'dark' ? '#333138' : '#F4F7F5');
-      }
+      tg.ready(); tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor(tg.colorScheme === 'dark' ? '#18181B' : '#F3F4F6');
       if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const u = tg.initDataUnsafe.user;
-        currentUser.id = String(u.id);
-        currentUser.name = u.first_name + (u.last_name ? ' ' + u.last_name : '');
-        currentUser.username = u.username || '';
+        user = { id: String(u.id), name: u.first_name + (u.last_name ? ' ' + u.last_name : ''), username: u.username || '' };
       }
     }
 
-    document.getElementById('profileName').innerText = currentUser.name;
-    document.getElementById('resNameIn').value = currentUser.name;
-    if (currentUser.username) {
-      document.getElementById('jobUserIn').value = currentUser.username;
-      document.getElementById('resUserIn').value = currentUser.username;
-    }
+    document.getElementById('profileName').innerText = user.name;
+    document.getElementById('resNameIn').value = user.name;
+    if (user.username) { document.getElementById('jobUserIn').value = user.username; document.getElementById('resUserIn').value = user.username; }
 
-    let currentRole = localStorage.getItem('nok_role') || 'seeker'; // 'seeker' или 'employer'
-    let jobsData = [];
-    let resumesData = [];
-    let appsData = [];
-    let favIds = JSON.parse(localStorage.getItem('nok_favs') || '[]');
+    let role = localStorage.getItem('nok_role') || 'seeker';
+    let jobs = [], resumes = [], apps = [];
+    let favs = JSON.parse(localStorage.getItem('nok_favs') || '[]');
+    let sortMode = 'default', query = '', flt = { cat: 'all', exp: 'all', sched: 'all' };
+    const catNames = { remote: 'Удаленно', 'no-exp': 'Без опыта', it: 'IT', design: 'Дизайн и маркетинг' };
+    const tagColors = { remote: 'tag', 'no-exp': 'tag tag-orange', it: 'tag tag-purple', design: 'tag tag-green' };
 
-    let currentSort = 'default';
-    let searchQuery = '';
-    let filterState = { category: 'all', exp: 'all', schedule: 'all' };
+    function msgBox(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
+    function openM(id) { document.getElementById(id).classList.add('open'); }
+    function closeM(id) { document.getElementById(id).classList.remove('open'); }
 
-    const catNames = {
-      'remote': 'Удаленно',
-      'no-exp': 'Без опыта',
-      'it': 'IT и разработка',
-      'design': 'Дизайн и маркетинг'
+    document.querySelectorAll('.close-btn').forEach(b => b.onclick = () => closeM(b.dataset.close));
+    document.querySelectorAll('.modal-overlay').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('open'); });
+    document.getElementById('openFltBtn').onclick = () => openM('modal-filters');
+    document.getElementById('createNewBtn').onclick = () => openM(role === 'seeker' ? 'modal-post-res' : 'modal-post-job');
+
+    document.getElementById('roleSwitchBtn').onclick = () => {
+      role = role === 'seeker' ? 'employer' : 'seeker';
+      localStorage.setItem('nok_role', role);
+      syncRoleUI(); renderAll();
     };
 
-    function notify(text) {
-      if (tg && tg.showAlert) tg.showAlert(text);
-      else alert(text);
+    function syncRoleUI() {
+      const s = role === 'seeker';
+      document.getElementById('roleSwitchBtn').innerText = s ? 'Режим: Соискатель' : 'Режим: Работодатель';
+      document.getElementById('searchTitle').innerText = s ? 'Поиск вакансий' : 'База кандидатов';
+      document.getElementById('searchSubtitle').innerText = s ? 'Свежие предложения в НОК' : 'Резюме специалистов';
+      document.getElementById('appsTitle').innerText = s ? 'Мои отклики' : 'Входящие отклики';
+      document.getElementById('createNewBtn').innerText = s ? '+ Разместить резюме' : '+ Разместить вакансию';
+      document.getElementById('myItemsTitle').innerText = s ? 'Мои резюме' : 'Мои вакансии';
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
-
-    function toggleRole() {
-      currentRole = currentRole === 'seeker' ? 'employer' : 'seeker';
-      localStorage.setItem('nok_role', currentRole);
-      updateRoleUI();
-      renderAll();
-    }
-
-    function updateRoleUI() {
-      const isSeeker = currentRole === 'seeker';
-      document.getElementById('roleSwitchBtn').innerText = isSeeker ? 'Режим: Соискатель' : 'Режим: Работодатель';
-      document.getElementById('searchTitle').innerText = isSeeker ? 'Поиск вакансий' : 'База кандидатов';
-      document.getElementById('searchSubtitle').innerText = isSeeker ? 'Свежие предложения в НОК' : 'Резюме специалистов в поиске';
-      document.getElementById('appsTitle').innerText = isSeeker ? 'Мои отклики' : 'Входящие отклики';
-      document.getElementById('appsSubtitle').innerText = isSeeker ? 'Статусы ваших заявок' : 'Кандидаты на ваши вакансии';
-      document.getElementById('createNewBtn').innerText = isSeeker ? '+ Разместить резюме' : '+ Разместить вакансию';
-      document.getElementById('myItemsTitle').innerText = isSeeker ? 'Мои резюме' : 'Мои вакансии';
-    }
-
-    function openCreateModal() {
-      openModal(currentRole === 'seeker' ? 'modal-post-res' : 'modal-post-job');
-    }
-
-    // Переключение нижних вкладок
     document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', function() {
+      btn.onclick = function() {
         document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
         this.classList.add('active');
-        document.getElementById(this.getAttribute('data-tab')).classList.add('active');
-        window.scrollTo(0, 0);
-        renderAll();
-      });
+        document.getElementById(this.dataset.tab).classList.add('active');
+        window.scrollTo(0, 0); renderAll();
+      };
     });
 
-    // Сортировка и фильтры
     document.querySelectorAll('#sortRow .chip-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
+      btn.onclick = function() {
         document.querySelectorAll('#sortRow .chip-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        currentSort = this.getAttribute('data-sort');
-        renderMainList();
-      });
+        this.classList.add('active'); sortMode = this.dataset.sort; renderMain();
+      };
     });
 
-    document.getElementById('searchInput').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      renderMainList();
-    });
-
-    function applyFilters() {
-      filterState.category = document.getElementById('fltCategory').value;
-      filterState.exp = document.getElementById('fltExp').value;
-      filterState.schedule = document.getElementById('fltSchedule').value;
-      closeModal('modal-filters');
-      renderMainList();
-    }
-
-    function resetFilters() {
-      document.getElementById('fltCategory').value = 'all';
-      document.getElementById('fltExp').value = 'all';
-      document.getElementById('fltSchedule').value = 'all';
-      applyFilters();
-    }
-
-    function toggleFav(e, itemKey) {
-      e.stopPropagation();
-      if (favIds.includes(itemKey)) {
-        favIds = favIds.filter(id => id !== itemKey);
-      } else {
-        favIds.push(itemKey);
-      }
-      localStorage.setItem('nok_favs', JSON.stringify(favIds));
-      renderMainList();
-      renderFavList();
-    }
-
-    function parseSalaryNum(str) {
-      if (!str) return 0;
-      const digits = str.replace(/\D/g, '');
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    // Загрузка всех данных из Supabase
-    async function loadAllData() {
-      const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
-      try {
-        const [rJobs, rRes, rApps] = await Promise.all([
-          fetch(SUPABASE_URL + '/rest/v1/jobs?select=*&order=created_at.desc', { headers }),
-          fetch(SUPABASE_URL + '/rest/v1/resumes?select=*&order=created_at.desc', { headers }),
-          fetch(SUPABASE_URL + '/rest/v1/applications?select=*&order=created_at.desc', { headers })
-        ]);
-        jobsData = await rJobs.json() || [];
-        resumesData = await rRes.json() || [];
-        appsData = await rApps.json() || [];
-        renderAll();
-      } catch (err) {
-        document.getElementById('mainList').innerHTML = '<div class="empty-state">Ошибка соединения с базой НОК</div>';
-      }
-    }
-
-    function renderAll() {
-      renderMainList();
-      renderFavList();
-      renderAppsList();
-      renderProfile();
-    }
-  <script>
-    const SUPABASE_URL = 'ВСТАВЬТЕ_СЮДА_PROJECT_URL';
-    const SUPABASE_KEY = 'ВСТАВЬТЕ_СЮДА_ANON_KEY';
-
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    let currentUser = { id: 'guest_user', name: 'Гость', username: '' };
-
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) {
-        tg.setHeaderColor(tg.colorScheme === 'dark' ? '#333138' : '#F4F7F5');
-      }
-      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        const u = tg.initDataUnsafe.user;
-        currentUser.id = String(u.id);
-        currentUser.name = u.first_name + (u.last_name ? ' ' + u.last_name : '');
-        currentUser.username = u.username || '';
-      }
-    }
-
-    document.getElementById('profileName').innerText = currentUser.name;
-    document.getElementById('resNameIn').value = currentUser.name;
-    if (currentUser.username) {
-      document.getElementById('jobUserIn').value = currentUser.username;
-      document.getElementById('resUserIn').value = currentUser.username;
-    }
-
-    let currentRole = localStorage.getItem('nok_role') || 'seeker'; // 'seeker' или 'employer'
-    let jobsData = [];
-    let resumesData = [];
-    let appsData = [];
-    let favIds = JSON.parse(localStorage.getItem('nok_favs') || '[]');
-
-    let currentSort = 'default';
-    let searchQuery = '';
-    let filterState = { category: 'all', exp: 'all', schedule: 'all' };
-
-    const catNames = {
-      'remote': 'Удаленно',
-      'no-exp': 'Без опыта',
-      'it': 'IT и разработка',
-      'design': 'Дизайн и маркетинг'
+    document.getElementById('searchInput').oninput = e => { query = e.target.value; renderMain(); };
+    document.getElementById('applyFltBtn').onclick = () => {
+      flt = { cat: document.getElementById('fltCategory').value, exp: document.getElementById('fltExp').value, sched: document.getElementById('fltSchedule').value };
+      closeM('modal-filters'); renderMain();
+    };
+    document.getElementById('resetFltBtn').onclick = () => {
+      document.getElementById('fltCategory').value = 'all'; document.getElementById('fltExp').value = 'all'; document.getElementById('fltSchedule').value = 'all';
+      document.getElementById('applyFltBtn').click();
     };
 
-    function notify(text) {
-      if (tg && tg.showAlert) tg.showAlert(text);
-      else alert(text);
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
-
-    function toggleRole() {
-      currentRole = currentRole === 'seeker' ? 'employer' : 'seeker';
-      localStorage.setItem('nok_role', currentRole);
-      updateRoleUI();
-      renderAll();
-    }
-
-    function updateRoleUI() {
-      const isSeeker = currentRole === 'seeker';
-      document.getElementById('roleSwitchBtn').innerText = isSeeker ? 'Режим: Соискатель' : 'Режим: Работодатель';
-      document.getElementById('searchTitle').innerText = isSeeker ? 'Поиск вакансий' : 'База кандидатов';
-      document.getElementById('searchSubtitle').innerText = isSeeker ? 'Свежие предложения в НОК' : 'Резюме специалистов в поиске';
-      document.getElementById('appsTitle').innerText = isSeeker ? 'Мои отклики' : 'Входящие отклики';
-      document.getElementById('appsSubtitle').innerText = isSeeker ? 'Статусы ваших заявок' : 'Кандидаты на ваши вакансии';
-      document.getElementById('createNewBtn').innerText = isSeeker ? '+ Разместить резюме' : '+ Разместить вакансию';
-      document.getElementById('myItemsTitle').innerText = isSeeker ? 'Мои резюме' : 'Мои вакансии';
-    }
-
-    function openCreateModal() {
-      openModal(currentRole === 'seeker' ? 'modal-post-res' : 'modal-post-job');
-    }
-
-    // Переключение нижних вкладок
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
-        this.classList.add('active');
-        document.getElementById(this.getAttribute('data-tab')).classList.add('active');
-        window.scrollTo(0, 0);
-        renderAll();
-      });
-    });
-
-    // Сортировка и фильтры
-    document.querySelectorAll('#sortRow .chip-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('#sortRow .chip-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        currentSort = this.getAttribute('data-sort');
-        renderMainList();
-      });
-    });
-
-    document.getElementById('searchInput').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      renderMainList();
-    });
-
-    function applyFilters() {
-      filterState.category = document.getElementById('fltCategory').value;
-      filterState.exp = document.getElementById('fltExp').value;
-      filterState.schedule = document.getElementById('fltSchedule').value;
-      closeModal('modal-filters');
-      renderMainList();
-    }
-
-    function resetFilters() {
-      document.getElementById('fltCategory').value = 'all';
-      document.getElementById('fltExp').value = 'all';
-      document.getElementById('fltSchedule').value = 'all';
-      applyFilters();
-    }
-
-    function toggleFav(e, itemKey) {
-      e.stopPropagation();
-      if (favIds.includes(itemKey)) {
-        favIds = favIds.filter(id => id !== itemKey);
-      } else {
-        favIds.push(itemKey);
-      }
-      localStorage.setItem('nok_favs', JSON.stringify(favIds));
-      renderMainList();
-      renderFavList();
-    }
-
-    function parseSalaryNum(str) {
-      if (!str) return 0;
-      const digits = str.replace(/\D/g, '');
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    // Загрузка всех данных из Supabase
-    async function loadAllData() {
-      const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+    async function fetchAll() {
+      const h = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
       try {
-        const [rJobs, rRes, rApps] = await Promise.all([
-          fetch(SUPABASE_URL + '/rest/v1/jobs?select=*&order=created_at.desc', { headers }),
-          fetch(SUPABASE_URL + '/rest/v1/resumes?select=*&order=created_at.desc', { headers }),
-          fetch(SUPABASE_URL + '/rest/v1/applications?select=*&order=created_at.desc', { headers })
+        const [rJ, rR, rA] = await Promise.all([
+          fetch(SUPABASE_URL + '/rest/v1/jobs?select=*&order=created_at.desc', { headers: h }),
+          fetch(SUPABASE_URL + '/rest/v1/resumes?select=*&order=created_at.desc', { headers: h }),
+          fetch(SUPABASE_URL + '/rest/v1/applications?select=*&order=created_at.desc', { headers: h })
         ]);
-        jobsData = await rJobs.json() || [];
-        resumesData = await rRes.json() || [];
-        appsData = await rApps.json() || [];
+        jobs = (await rJ.json()) || []; resumes = (await rR.json()) || []; apps = (await rA.json()) || [];
         renderAll();
-      } catch (err) {
-        document.getElementById('mainList').innerHTML = '<div class="empty-state">Ошибка соединения с базой НОК</div>';
-      }
+      } catch (e) { document.getElementById('mainList').innerHTML = '<div class="empty-state">Ошибка загрузки базы</div>'; }
     }
 
-    function renderAll() {
-      renderMainList();
-      renderFavList();
-      renderAppsList();
-      renderProfile();
-    }
-    function buildCardHTML(item, isJob) {
-      const key = (isJob ? 'job_' : 'res_') + item.id;
-      const isFav = favIds.includes(key);
-      const heart = isFav ? '❤️' : '🤍';
-      const sub = isJob ? (item.company || 'Прямой работодатель') : (item.name || 'Кандидат');
-      const tags = [catNames[item.category] || 'Работа'];
-      if (isJob && item.experience) tags.push(item.experience);
-      if (isJob && item.schedule) tags.push(item.schedule);
+    function renderAll() { renderMain(); renderFavs(); renderApps(); renderProf(); }
 
-      return '<div class="card" onclick="openDetail(\'' + item.id + '\', ' + isJob + ')">' +
-        '<div class="card-header-row">' +
-          '<div class="card-title">' + (item.title || 'Без названия') + '</div>' +
-          '<button type="button" class="fav-btn" onclick="toggleFav(event, \'' + key + '\')">' + heart + '</button>' +
-        '</div>' +
+    function getHeartSVG(active) {
+      const fill = active ? 'currentColor' : 'none';
+      return '<svg class="ico" style="fill:' + fill + ';" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+    }
+
+    function makeCard(item, isJob) {
+      const key = (isJob ? 'j_' : 'r_') + item.id;
+      const isFav = favs.includes(key);
+      const card = document.createElement('div');
+      card.className = 'card';
+      const catCls = tagColors[item.category] || 'tag';
+      let tagsHtml = '<span class="' + catCls + '">' + (catNames[item.category] || 'Работа') + '</span>';
+      if (isJob && item.experience) tagsHtml += '<span class="tag tag-orange">' + item.experience + '</span>';
+      if (isJob && item.schedule) tagsHtml += '<span class="tag tag-green">' + item.schedule + '</span>';
+
+      card.innerHTML = '<div class="card-top"><div class="card-title">' + (item.title || '') + '</div><button type="button" class="fav-btn' + (isFav ? ' active' : '') + '">' + getHeartSVG(isFav) + '</button></div>' +
         '<div class="card-salary">' + (item.salary || 'По договоренности') + '</div>' +
-        '<div class="card-company">' + sub + '</div>' +
-        '<div class="tags-wrap">' + tags.map(t => '<span class="tag">' + t + '</span>').join('') + '</div>' +
-        '<div class="card-actions"><button type="button" class="btn-secondary" style="flex:1;">Подробнее</button></div>' +
-      '</div>';
+        '<div class="card-company">' + (isJob ? (item.company || 'Работодатель') : (item.name || 'Кандидат')) + '</div>' +
+        '<div class="tags-wrap">' + tagsHtml + '</div>' +
+        '<div class="card-actions"><button type="button" class="btn-sec" style="flex:1;">Подробнее</button></div>';
+
+      card.querySelector('.fav-btn').onclick = e => {
+        e.stopPropagation();
+        favs = favs.includes(key) ? favs.filter(x => x !== key) : [...favs, key];
+        localStorage.setItem('nok_favs', JSON.stringify(favs)); renderAll();
+      };
+      card.onclick = () => showDetail(item, isJob);
+      return card;
     }
 
-    function renderMainList() {
-      const listEl = document.getElementById('mainList');
-      const isJob = currentRole === 'seeker';
-      let items = isJob ? [...jobsData] : [...resumesData];
-
-      items = items.filter(it => {
-        if (filterState.category !== 'all' && it.category !== filterState.category) return false;
-        if (isJob && filterState.exp !== 'all' && it.experience !== filterState.exp) return false;
-        if (isJob && filterState.schedule !== 'all' && it.schedule !== filterState.schedule) return false;
-        const text = ((it.title || '') + ' ' + (it.company || it.name || '') + ' ' + (it.desc || it.about || '')).toLowerCase();
-        return text.includes(searchQuery.toLowerCase());
+    function renderMain() {
+      const el = document.getElementById('mainList'); el.innerHTML = '';
+      const isJob = role === 'seeker';
+      let list = (isJob ? jobs : resumes).filter(it => {
+        if (flt.cat !== 'all' && it.category !== flt.cat) return false;
+        if (isJob && flt.exp !== 'all' && it.experience !== flt.exp) return false;
+        if (isJob && flt.sched !== 'all' && it.schedule !== flt.sched) return false;
+        return ((it.title || '') + ' ' + (it.company || it.name || '') + ' ' + (it.desc || it.about || '')).toLowerCase().includes(query.toLowerCase());
       });
-
-      if (currentSort === 'salary') {
-        items.sort((a, b) => parseSalaryNum(b.salary) - parseSalaryNum(a.salary));
-      } else if (currentSort === 'default' && isJob) {
-        const myRes = resumesData.find(r => r.author_id === currentUser.id);
-        if (myRes) {
-          items.sort((a, b) => (b.category === myRes.category ? 1 : 0) - (a.category === myRes.category ? 1 : 0));
-        }
-      }
-
-      if (items.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">Ничего не найдено. Попробуйте изменить фильтры!</div>';
-        return;
-      }
-      listEl.innerHTML = items.map(it => buildCardHTML(it, isJob)).join('');
+      if (sortMode === 'salary') list.sort((a, b) => (parseInt((b.salary || '').replace(/\D/g, '')) || 0) - (parseInt((a.salary || '').replace(/\D/g, '')) || 0));
+      if (!list.length) { el.innerHTML = '<div class="empty-state">Ничего не найдено</div>'; return; }
+      list.forEach(it => el.appendChild(makeCard(it, isJob)));
     }
 
-    function renderFavList() {
-      const listEl = document.getElementById('favList');
-      const isJob = currentRole === 'seeker';
-      const source = isJob ? jobsData : resumesData;
-      const prefix = isJob ? 'job_' : 'res_';
-      const saved = source.filter(it => favIds.includes(prefix + it.id));
-
-      if (saved.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">В избранном пока пусто. Нажимайте 🤍 на карточках, чтобы сохранить их.</div>';
-        return;
-      }
-      listEl.innerHTML = saved.map(it => buildCardHTML(it, isJob)).join('');
+    function renderFavs() {
+      const el = document.getElementById('favList'); el.innerHTML = '';
+      const isJob = role === 'seeker';
+      const saved = (isJob ? jobs : resumes).filter(it => favs.includes((isJob ? 'j_' : 'r_') + it.id));
+      if (!saved.length) { el.innerHTML = '<div class="empty-state">В избранном пока пусто</div>'; return; }
+      saved.forEach(it => el.appendChild(makeCard(it, isJob)));
+    }
+    function openTg(uname, txt) {
+      const u = (uname || '').replace('@', '').trim();
+      if (!u) return msgBox('Ник в Telegram не указан');
+      const link = 'https:/' + '/t.me/' + u + '?text=' + encodeURIComponent(txt);
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
     }
 
-    function openDetail(id, isJob) {
-      const item = (isJob ? jobsData : resumesData).find(x => String(x.id) === String(id));
-      if (!item) return;
-
+    function showDetail(item, isJob) {
       document.getElementById('detCategory').innerText = catNames[item.category] || 'Объявление';
-      const contentEl = document.getElementById('detailContent');
-
+      const c = document.getElementById('detailContent');
       if (isJob) {
-        const alreadyApplied = appsData.some(a => String(a.job_id) === String(item.id) && a.seeker_id === currentUser.id);
-        let html = '<div class="card-title" style="font-size:21px;">' + item.title + '</div>' +
-          '<div class="card-salary" style="font-size:19px;">' + (item.salary || 'По договоренности') + '</div>' +
-          '<div class="card-company">' + (item.company || 'Прямой работодатель') + '</div><div class="tags-wrap">';
-        if (item.experience) html += '<span class="tag">Опыт: ' + item.experience + '</span>';
-        if (item.schedule) html += '<span class="tag">' + item.schedule + '</span>';
-        html += '</div><div class="detail-section"><h4>Обязанности</h4><p>' + (item.desc || 'Не указано') + '</p></div>';
-        if (item.requirements) html += '<div class="detail-section"><h4>Требования</h4><p>' + item.requirements + '</p></div>';
-        if (item.conditions) html += '<div class="detail-section"><h4>Условия</h4><p>' + item.conditions + '</p></div>';
-        html += '<div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">' +
-          '<button type="button" class="btn-primary" style="width:100%;" ' + (alreadyApplied ? 'disabled' : '') + ' onclick="sendApplication(\'' + item.id + '\')">' +
-          (alreadyApplied ? 'Вы уже откликнулись ✓' : 'Откликнуться в НОК') + '</button>' +
-          '<button type="button" class="btn-secondary" style="width:100%; font-size:12px;" onclick="notify(\'Жалоба отправлена модераторам НОК.\')">🚩 Пожаловаться</button></div>';
-        contentEl.innerHTML = html;
+        const applied = apps.some(a => String(a.job_id) === String(item.id) && a.seeker_id === user.id);
+        c.innerHTML = '<div class="card-title" style="font-size:21px;">' + item.title + '</div><div class="card-salary" style="font-size:19px;">' + (item.salary || 'По договоренности') + '</div>' +
+          '<div class="card-company">' + (item.company || 'Работодатель') + '</div>' +
+          '<div class="det-sec"><h4>Обязанности</h4><p>' + (item.desc || 'Не указано') + '</p></div>' +
+          (item.requirements ? '<div class="det-sec"><h4>Требования</h4><p>' + item.requirements + '</p></div>' : '') +
+          (item.conditions ? '<div class="det-sec"><h4>Условия</h4><p>' + item.conditions + '</p></div>' : '') +
+          '<div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;"><button type="button" id="detApplyBtn" class="btn-primary" style="width:100%;"' + (applied ? ' disabled' : '') + '>' + (applied ? 'Вы уже откликнулись' : 'Откликнуться в НОК') + '</button>' +
+          '<button type="button" id="detRepBtn" class="btn-sec" style="width:100%;font-size:12px;">Пожаловаться на вакансию</button></div>';
+        if (!applied) document.getElementById('detApplyBtn').onclick = () => applyJob(item);
+        document.getElementById('detRepBtn').onclick = () => msgBox('Жалоба отправлена модераторам НОК');
       } else {
-        contentEl.innerHTML = '<div class="card-title" style="font-size:21px;">' + item.title + '</div>' +
-          '<div class="card-salary" style="font-size:19px;">' + (item.salary || 'По договоренности') + '</div>' +
-          '<div class="card-company">Кандидат: ' + (item.name || 'Специалист') + '</div>' +
-          '<div class="detail-section"><h4>Опыт и навыки</h4><p>' + (item.about || 'Не указано') + '</p></div>' +
-          '<div style="margin-top:20px;"><button type="button" class="btn-primary" style="width:100%;" onclick="openTgChat(\'' + item.username + '\', \'Здравствуйте! Нашли ваше резюме на НОК.\')">Написать в Telegram</button></div>';
+        c.innerHTML = '<div class="card-title" style="font-size:21px;">' + item.title + '</div><div class="card-salary" style="font-size:19px;">' + (item.salary || 'По договоренности') + '</div>' +
+          '<div class="card-company">Кандидат: ' + (item.name || '') + '</div><div class="det-sec"><h4>Опыт и навыки</h4><p>' + (item.about || '') + '</p></div>' +
+          '<div style="margin-top:20px;"><button type="button" id="detChatBtn" class="btn-primary" style="width:100%;">Написать в Telegram</button></div>';
+        document.getElementById('detChatBtn').onclick = () => openTg(item.username, 'Здравствуйте! Нашли ваше резюме на НОК.');
       }
-      openModal('modal-detail');
+      openM('modal-detail');
     }
 
-    function openTgChat(username, text) {
-      const clean = (username || '').replace('@', '').trim();
-      if (!clean) { notify('Пользователь не указал ник в Telegram'); return; }
-      const url = 'https:/' + '/t.me/' + clean + '?text=' + encodeURIComponent(text);
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
-    }
-
-    async function sendApplication(jobId) {
-      const job = jobsData.find(j => String(j.id) === String(jobId));
-      if (!job) return;
-      const myResume = resumesData.find(r => r.author_id === currentUser.id);
-      const cover = myResume ? ('Резюме: ' + myResume.title + ' (' + myResume.salary + '). ' + (myResume.about || '')) : 'Отклик из профиля НОК';
-
+    async function applyJob(job) {
+      const myR = resumes.find(r => r.author_id === user.id);
+      const cover = myR ? ('Резюме: ' + myR.title + '. ' + (myR.about || '')) : 'Отклик из профиля НОК';
       try {
         const res = await fetch(SUPABASE_URL + '/rest/v1/applications', {
-          method: 'POST',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-          body: JSON.stringify({
-            job_id: String(job.id), job_title: job.title, employer_id: job.author_id || 'unknown',
-            seeker_id: currentUser.id, seeker_name: myResume ? myResume.name : currentUser.name,
-            seeker_username: myResume ? myResume.username : currentUser.username, cover_letter: cover, status: 'new'
-          })
+          method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ job_id: String(job.id), job_title: job.title, employer_id: job.author_id || 'unknown', seeker_id: user.id, seeker_name: myR ? myR.name : user.name, seeker_username: myR ? myR.username : user.username, cover_letter: cover, status: 'new' })
         });
-        if (!res.ok) throw new Error('Ошибка отправки отклика');
-        closeModal('modal-detail');
-        notify('Отклик отправлен! Следите за статусом во вкладке «Отклики».');
-        await loadAllData();
-      } catch (e) { notify(e.message); }
+        if (!res.ok) throw new Error('Ошибка');
+        closeM('modal-detail'); msgBox('Отклик отправлен! Статус доступен во вкладке «Отклики».'); await fetchAll();
+      } catch (e) { msgBox('Не удалось отправить отклик'); }
     }
-    function renderAppsList() {
-      const listEl = document.getElementById('appsList');
-      const isSeeker = currentRole === 'seeker';
-      const statusLabels = {
-        'new': ['Не просмотрено', 'status-new'],
-        'viewed': ['Просмотрено', 'status-viewed'],
-        'invited': ['Приглашение 🎉', 'status-invited'],
-        'rejected': ['Отказ', 'status-rejected']
-      };
 
-      if (isSeeker) {
-        const myApps = appsData.filter(a => a.seeker_id === currentUser.id);
-        if (myApps.length === 0) {
-          listEl.innerHTML = '<div class="empty-state">Вы еще не откликались на вакансии.</div>';
-          return;
-        }
-        listEl.innerHTML = myApps.map(a => {
-          const st = statusLabels[a.status] || statusLabels['new'];
-          const job = jobsData.find(j => String(j.id) === String(a.job_id));
-          let btnHtml = '';
+    function renderApps() {
+      const el = document.getElementById('appsList'); el.innerHTML = '';
+      const isJob = role === 'seeker';
+      const stMap = { new: ['На рассмотрении', 'st-new'], invited: ['Приглашение', 'st-invited'], rejected: ['Отказ', 'st-rejected'] };
+      const list = isJob ? apps.filter(a => a.seeker_id === user.id) : apps.filter(a => a.employer_id === user.id);
+      if (!list.length) { el.innerHTML = '<div class="empty-state">Список откликов пуст</div>'; return; }
+
+      list.forEach(a => {
+        const st = stMap[a.status] || stMap.new;
+        const card = document.createElement('div'); card.className = 'card';
+        if (isJob) {
+          const job = jobs.find(j => String(j.id) === String(a.job_id));
+          card.innerHTML = '<span class="status-badge ' + st[1] + '">' + st[0] + '</span><div class="card-title">' + a.job_title + '</div><div class="card-company">' + (job ? job.company : 'НОК') + '</div>';
           if (a.status === 'invited' && job) {
-            btnHtml = '<button type="button" class="btn-primary" style="width:100%; margin-top:8px;" onclick="openTgChat(\'' + job.hr_username + '\', \'Здравствуйте! Вы пригласили меня на вакансию на НОК.\')">Перейти в чат</button>';
+            const b = document.createElement('button'); b.className = 'btn-primary'; b.style.width = '100%'; b.innerText = 'Перейти в чат Telegram';
+            b.onclick = () => openTg(job.hr_username, 'Здравствуйте! Вы пригласили меня на вакансию «' + a.job_title + '» на НОК.');
+            card.appendChild(b);
           }
-          return '<div class="card"><span class="status-badge ' + st[1] + '">' + st[0] + '</span>' +
-            '<div class="card-title">' + a.job_title + '</div>' +
-            '<div class="card-company">' + (job ? job.company : 'Вакансия на НОК') + '</div>' + btnHtml + '</div>';
-        }).join('');
-      } else {
-        const incoming = appsData.filter(a => a.employer_id === currentUser.id);
-        if (incoming.length === 0) {
-          listEl.innerHTML = '<div class="empty-state">На ваши вакансии пока нет откликов.</div>';
-          return;
+        } else {
+          card.innerHTML = '<span class="status-badge ' + st[1] + '">' + st[0] + '</span><div class="card-title">' + (a.seeker_name || 'Кандидат') + '</div><div class="card-company">Вакансия: ' + a.job_title + '</div><p style="font-size:13px;margin:8px 0;">' + (a.cover_letter || '') + '</p><div class="card-actions"><button type="button" class="btn-primary inv-b">Пригласить</button><button type="button" class="btn-danger rej-b">Отказать</button></div>';
+          card.querySelector('.inv-b').onclick = () => setAppSt(a.id, 'invited', a.seeker_username, a.job_title);
+          card.querySelector('.rej-b').onclick = () => setAppSt(a.id, 'rejected');
         }
-        listEl.innerHTML = incoming.map(a => {
-          const st = statusLabels[a.status] || statusLabels['new'];
-          return '<div class="card"><span class="status-badge ' + st[1] + '">' + st[0] + '</span>' +
-            '<div class="card-title">' + (a.seeker_name || 'Кандидат') + '</div>' +
-            '<div class="card-company">На вакансию: ' + a.job_title + '</div>' +
-            '<p style="font-size:13px; margin:8px 0 12px; color:var(--text-dark);">' + (a.cover_letter || '') + '</p>' +
-            '<div class="card-actions">' +
-              '<button type="button" class="btn-primary" onclick="updateAppStatus(\'' + a.id + '\', \'invited\', \'' + (a.seeker_username || '') + '\', \'' + a.job_title + '\')">Пригласить</button>' +
-              '<button type="button" class="btn-danger" onclick="updateAppStatus(\'' + a.id + '\', \'rejected\', \'\', \'\')">Отказать</button>' +
-            '</div></div>';
-        }).join('');
-      }
+        el.appendChild(card);
+      });
     }
 
-    async function updateAppStatus(appId, newStatus, seekerUser, jobTitle) {
-      try {
-        await fetch(SUPABASE_URL + '/rest/v1/applications?id=eq.' + appId, {
-          method: 'PATCH',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: newStatus })
-        });
-        await loadAllData();
-        if (newStatus === 'invited' && seekerUser) {
-          openTgChat(seekerUser, 'Здравствуйте! Приглашаем вас на собеседование по вакансии «' + jobTitle + '» на НОК.');
-        }
-      } catch (e) { notify('Не удалось обновить статус'); }
+    async function setAppSt(id, status, uname, title) {
+      await fetch(SUPABASE_URL + '/rest/v1/applications?id=eq.' + id, {
+        method: 'PATCH', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
+      });
+      await fetchAll();
+      if (status === 'invited' && uname) openTg(uname, 'Здравствуйте! Приглашаем вас на собеседование по вакансии «' + title + '» на НОК.');
     }
 
-    function renderProfile() {
-      const isSeeker = currentRole === 'seeker';
-      const myPosts = (isSeeker ? resumesData : jobsData).filter(x => x.author_id === currentUser.id);
-      const myAppsCount = isSeeker
-        ? appsData.filter(a => a.seeker_id === currentUser.id).length
-        : appsData.filter(a => a.employer_id === currentUser.id).length;
-
-      document.getElementById('statMyPosts').innerText = myPosts.length;
-      document.getElementById('statMyApps').innerText = myAppsCount;
-
-      const listEl = document.getElementById('myItemsList');
-      if (myPosts.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">У вас пока нет активных объявлений.</div>';
-        return;
-      }
-
-      const table = isSeeker ? 'resumes' : 'jobs';
-      listEl.innerHTML = myPosts.map(it =>
-        '<div class="card"><div class="card-title">' + it.title + '</div>' +
-        '<div class="card-salary">' + (it.salary || 'По договоренности') + '</div>' +
-        '<div style="margin-top:10px;"><button type="button" class="btn-danger" onclick="deleteMyItem(\'' + table + '\', \'' + it.id + '\')">Удалить объявление</button></div></div>'
-      ).join('');
+    function renderProf() {
+      const isJob = role === 'seeker';
+      const mine = (isJob ? resumes : jobs).filter(x => x.author_id === user.id);
+      document.getElementById('statMyPosts').innerText = mine.length;
+      document.getElementById('statMyApps').innerText = (isJob ? apps.filter(a => a.seeker_id === user.id) : apps.filter(a => a.employer_id === user.id)).length;
+      const el = document.getElementById('myItemsList'); el.innerHTML = '';
+      if (!mine.length) { el.innerHTML = '<div class="empty-state">У вас пока нет активных объявлений</div>'; return; }
+      mine.forEach(it => {
+        const c = document.createElement('div'); c.className = 'card';
+        c.innerHTML = '<div class="card-title">' + it.title + '</div><div class="card-salary">' + (it.salary || '') + '</div><button type="button" class="btn-danger" style="margin-top:8px;">Удалить объявление</button>';
+        c.querySelector('button').onclick = async () => {
+          await fetch(SUPABASE_URL + '/rest/v1/' + (isJob ? 'resumes' : 'jobs') + '?id=eq.' + it.id, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+          msgBox('Объявление удалено'); fetchAll();
+        };
+        el.appendChild(c);
+      });
     }
 
-    async function deleteMyItem(table, id) {
-      try {
-        await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
-          method: 'DELETE',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-        });
-        notify('Объявление удалено');
-        await loadAllData();
-      } catch (e) { notify('Ошибка удаления'); }
-    }
+    document.getElementById('submitJobBtn').onclick = async function() {
+      const title = document.getElementById('jobTitleIn').value.trim(), hr_username = document.getElementById('jobUserIn').value.trim().replace('@', '');
+      if (!title || !hr_username) return msgBox('Укажите должность и ваш ник в Telegram');
+      const body = { title, salary: document.getElementById('jobSalaryIn').value.trim(), company: document.getElementById('jobCompanyIn').value.trim(), category: document.getElementById('jobCatIn').value, experience: document.getElementById('jobExpIn').value, schedule: document.getElementById('jobSchedIn').value, desc: document.getElementById('jobDescIn').value.trim(), requirements: document.getElementById('jobReqIn').value.trim(), conditions: document.getElementById('jobCondIn').value.trim(), hr_username, author_id: user.id };
+      if (['девушк', 'парен', 'славян', 'казино', 'ставки', 'вебкам', 'интим'].some(w => (title + ' ' + body.desc + ' ' + body.requirements).toLowerCase().includes(w))) return msgBox('Авто-модерация: в тексте найдены запрещенные слова');
+      this.disabled = true;
+      await fetch(SUPABASE_URL + '/rest/v1/jobs', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+      this.disabled = false; closeM('modal-post-job'); msgBox('Вакансия опубликована'); fetchAll();
+    };
 
-    function hasForbiddenWords(text) {
-      const badWords = ['девушка', 'девушку', 'парень', 'парня', 'славян', 'казино', 'ставки', 'вебкам', 'интим', 'дроп', 'закладк'];
-      const lower = text.toLowerCase();
-      return badWords.some(w => lower.includes(w));
-    }
+    document.getElementById('submitResBtn').onclick = async function() {
+      const title = document.getElementById('resTitleIn').value.trim(), username = document.getElementById('resUserIn').value.trim().replace('@', '');
+      if (!title || !username) return msgBox('Укажите должность и ваш ник в Telegram');
+      const body = { name: document.getElementById('resNameIn').value.trim() || user.name, title, salary: document.getElementById('resSalaryIn').value.trim(), category: document.getElementById('resCatIn').value, about: document.getElementById('resAboutIn').value.trim(), username, author_id: user.id };
+      this.disabled = true;
+      await fetch(SUPABASE_URL + '/rest/v1/resumes', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+      this.disabled = false; closeM('modal-post-res'); msgBox('Резюме сохранено'); fetchAll();
+    };
 
-    document.getElementById('submitJobBtn').addEventListener('click', async function() {
-      const title = document.getElementById('jobTitleIn').value.trim();
-      const salary = document.getElementById('jobSalaryIn').value.trim();
-      const company = document.getElementById('jobCompanyIn').value.trim();
-      const category = document.getElementById('jobCatIn').value;
-      const experience = document.getElementById('jobExpIn').value;
-      const schedule = document.getElementById('jobSchedIn').value;
-      const desc = document.getElementById('jobDescIn').value.trim();
-      const requirements = document.getElementById('jobReqIn').value.trim();
-      const conditions = document.getElementById('jobCondIn').value.trim();
-      const hr_username = document.getElementById('jobUserIn').value.trim().replace('@', '');
-
-      if (!title || !hr_username) { notify('Заполните название должности и ваш ник в Telegram!'); return; }
-      if (hasForbiddenWords(title + ' ' + desc + ' ' + requirements)) {
-        notify('Авто-модерация НОК: найдены запрещенные слова (пол, возраст или сомнительные схемы).');
-        return;
-      }
-
-      this.disabled = true; this.innerText = 'Публикуем...';
-      try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/jobs', {
-          method: 'POST',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ title, salary, company, category, experience, schedule, desc, requirements, conditions, hr_username, author_id: currentUser.id })
-        });
-        if (!res.ok) throw new Error('Ошибка публикации');
-        closeModal('modal-post-job');
-        notify('Вакансия опубликована на НОК!');
-        await loadAllData();
-      } catch (e) { notify(e.message); }
-      finally { this.disabled = false; this.innerText = 'Опубликовать вакансию'; }
-    });
-
-    document.getElementById('submitResBtn').addEventListener('click', async function() {
-      const name = document.getElementById('resNameIn').value.trim();
-      const title = document.getElementById('resTitleIn').value.trim();
-      const salary = document.getElementById('resSalaryIn').value.trim();
-      const category = document.getElementById('resCatIn').value;
-      const about = document.getElementById('resAboutIn').value.trim();
-      const username = document.getElementById('resUserIn').value.trim().replace('@', '');
-
-      if (!title || !username) { notify('Укажите желаемую должность и ваш ник в Telegram!'); return; }
-
-      this.disabled = true; this.innerText = 'Сохраняем...';
-      try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/resumes', {
-          method: 'POST',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ name: name || currentUser.name, title, salary, category, about, username, author_id: currentUser.id })
-        });
-        if (!res.ok) throw new Error('Ошибка сохранения');
-        closeModal('modal-post-res');
-        notify('Резюме опубликовано на НОК!');
-        await loadAllData();
-      } catch (e) { notify(e.message); }
-      finally { this.disabled = false; this.innerText = 'Сохранить и опубликовать'; }
-    });
-
-    updateRoleUI();
-    loadAllData();
+    syncRoleUI(); fetchAll();
   </script>
 </body>
 </html>
