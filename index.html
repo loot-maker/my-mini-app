@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>НОК — Работа и люди</title>
-  <script src="https://telegram.org"></script>
+  <title>НОК Вакансии</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    @import url('https://googleapis.com');
     :root {
       --bg: #FFFFFF; --surface: #F7F7F7; --text: #222222; --muted: #717171;
       --brand: #FF385C; --brand-dark: #E00B41; --border: #EBEBEB; --border-dark: #DDDDDD;
@@ -20,13 +19,13 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     h1, h2, h3, .brand-name, .price-big { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 88px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 104px; }
 
-    .air-header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 12px 16px 0; border-bottom: 1px solid var(--border); }
+    .air-header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 12px 16px 4px; }
     .search-capsule {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--bg); border: 1px solid var(--border); border-radius: 40px;
-      padding: 8px 10px 8px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); margin-bottom: 12px;
+      padding: 8px 10px 8px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); margin-bottom: 8px;
     }
     .search-cap-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
     .search-cap-input { border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; width: 100%; outline: none; }
@@ -37,22 +36,9 @@
     }
     .flt-badge { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); display: none; }
 
-    .cat-tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab {
-      display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 10px;
-      background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted);
-      font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: 0.2s;
-    }
-    .cat-tab.active { color: var(--text); border-bottom-color: var(--text); }
-
-    .content-wrap { padding: 16px; }
+    .content-wrap { padding: 12px 16px 16px; }
     .tab-screen { display: none; }
     .tab-screen.active { display: block; }
-
-    .air-top-tabs { display: flex; justify-content: center; gap: 24px; margin-bottom: 14px; }
-    .air-mode-btn { background: none; border: none; border-bottom: 2px solid transparent; padding-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .air-mode-btn.active { color: var(--text); border-bottom-color: var(--text); }
 
     .mini-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-bottom: 16px; }
     .mini-strip::-webkit-scrollbar { display: none; }
@@ -83,7 +69,7 @@
     .modal-full.open { display: flex; }
     .modal-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
     .circle-icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-dark); background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .modal-scroll { flex: 1; overflow-y: auto; padding: 20px 16px 100px; }
+    .modal-scroll { flex: 1; overflow-y: auto; padding: 20px 16px 110px; }
     .stats-box-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--border-dark); border-radius: 14px; padding: 14px 8px; margin: 16px 0; text-align: center; }
     .sb3-col:not(:last-child) { border-right: 1px solid var(--border); }
     .sb3-val { font-size: 14px; font-weight: 700; }
@@ -91,25 +77,42 @@
     .host-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 16px 0; cursor: pointer; }
     .host-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
     .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 12px 16px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; z-index: 210; }
-    
+
     .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     .input-air, .textarea-air, .select-air { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border-dark); background: var(--bg); color: var(--text); font-size: 14px; outline: none; margin-bottom: 14px; }
     .textarea-air { min-height: 84px; resize: vertical; }
     .sec-divider { padding: 18px 0; border-top: 1px solid var(--border); }
     .tags-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .air-tag { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-dark); font-size: 12px; font-weight: 500; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.76); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px 18px; z-index: 100; }
-    @media (prefers-color-scheme: dark) { .bottom-nav { background: rgba(18, 18, 18, 0.76); } }
-    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; width: 25%; }
+
+    .bottom-nav {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 36px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 6px; z-index: 100;
+    }
+    @media (prefers-color-scheme: dark) {
+      .bottom-nav {
+        background: rgba(34, 34, 38, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; width: 25%; }
     .nav-item.active { color: var(--brand); }
     .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; }
-    svg.ico { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    svg.ico { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
     svg.ico-sm { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
   <header class="air-header" id="mainHeader">
-       <div class="search-capsule">
+    <div class="search-capsule">
       <div class="search-cap-left">
         <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <div style="flex:1;min-width:0;">
@@ -123,11 +126,10 @@
       </button>
     </div>
   </header>
+
   <main class="content-wrap">
-    <!-- ЭКРАН 1: ПОИСК -->
     <div id="tab-search" class="tab-screen active">
       <div class="mini-strip" id="savedSearchesBar"></div>
-
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <span style="font-size:13px;color:var(--muted);" id="foundCounter">Загружаем...</span>
         <select id="sortSelect" style="border:none;background:none;color:var(--text);font-size:13px;font-weight:600;outline:none;">
@@ -136,26 +138,22 @@
           <option value="salary">По убыванию дохода</option>
         </select>
       </div>
-
       <div id="mainList"></div>
-
       <div id="recentSection" style="display:none;margin-top:28px;">
         <h3 style="font-size:18px;font-weight:700;margin-bottom:14px;">Вы недавно смотрели</h3>
         <div id="recentList"></div>
       </div>
     </div>
 
-    <!-- ЭКРАН 2: ИЗБРАННОЕ -->
     <div id="tab-favs" class="tab-screen">
       <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">Избранное</h1>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">Сохраненные вакансии и специалисты</p>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">Сохраненные карточки</p>
       <div id="favList"></div>
     </div>
 
-    <!-- ЭКРАН 3: ОТКЛИКИ -->
     <div id="tab-apps" class="tab-screen">
       <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;" id="appsHeading">Отклики</h1>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:14px;" id="appsSubheading">Статусы ваших заявок и приглашения</p>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Статусы заявок и приглашения</p>
       <div class="mini-strip" id="appFilterChips">
         <button type="button" class="saved-search-pill" style="background:var(--text);color:var(--bg);" data-ast="all">Все</button>
         <button type="button" class="saved-search-pill" data-ast="new">Новые</button>
@@ -165,7 +163,6 @@
       <div id="appsList"></div>
     </div>
 
-    <!-- ЭКРАН 4: ПРОФИЛЬ -->
     <div id="tab-profile" class="tab-screen">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
         <div class="host-avatar" style="width:56px;height:56px;font-size:20px;" id="profAvatar">Н</div>
@@ -174,21 +171,17 @@
           <div style="font-size:13px;color:var(--muted);" id="profileRoleBadge">Соискатель на НОК</div>
         </div>
       </div>
-
       <div class="stats-box-3">
         <div class="sb3-col"><div class="sb3-val" id="statActive">0</div><div class="sb3-lbl">Активных</div></div>
         <div class="sb3-col"><div class="sb3-val" id="statViews">0</div><div class="sb3-lbl">Просмотров</div></div>
         <div class="sb3-col"><div class="sb3-val" id="statApps">0</div><div class="sb3-lbl">Откликов</div></div>
       </div>
-
       <button type="button" class="btn-coral" style="margin-bottom:22px;" id="createNewBtn">+ Создать резюме</button>
-
       <h3 style="font-size:18px;font-weight:700;margin-bottom:14px;" id="myItemsHeading">Мои резюме</h3>
       <div id="myItemsList"></div>
     </div>
   </main>
 
-  <!-- НИЖНИЙ ТАББАР AIRBNB -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" data-tab="tab-search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -207,19 +200,15 @@
       <span>Профиль</span>
     </button>
   </nav>
-  <!-- ЭКРАН ДЕТАЛЕЙ (КАК 3-Е ФОТО AIRBNB) -->
   <div id="modal-detail" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-detail"><svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="circle-icon-btn" id="detFavBtn"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
-      </div>
+      <button type="button" class="circle-icon-btn" id="detFavBtn"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
     </div>
     <div class="modal-scroll" id="detailBody"></div>
     <div class="sticky-footer" id="detailFooter"></div>
   </div>
 
-  <!-- ВИЗИТКА КОМПАНИИ -->
   <div id="modal-company" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-company"><svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
@@ -229,12 +218,14 @@
     <div class="modal-scroll" id="companyBody"></div>
   </div>
 
-  <!-- ГЛУБОКИЕ ФИЛЬТРЫ + СОХРАНЕНИЕ АВТОПОИСКА -->
   <div id="modal-filters" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-filters"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <span style="font-size:15px;font-weight:700;">Фильтры</span>
-           <label class="label">ДНК и атмосфера компании</label>
+      <button type="button" class="btn-ghost" id="resetFltBtn">Очистить</button>
+    </div>
+    <div class="modal-scroll">
+      <label class="label">ДНК и атмосфера компании</label>
       <select id="fltVibe" class="select-air">
         <option value="all">Любая атмосфера</option>
         <option value="Премиум-сегмент и громкий бренд">Премиум-сегмент и громкий бренд</option>
@@ -243,9 +234,7 @@
         <option value="Помощь с релокацией / жильем">Помощь с релокацией / жильем</option>
         <option value="Высокий процент / доход без потолка">Высокий процент / доход без потолка</option>
       </select>
- <button type="button" class="btn-ghost" id="resetFltBtn">Очистить</button>
-    </div>
-    <div class="modal-scroll">
+
       <label class="label">Сфера деятельности</label>
       <select id="fltCategory" class="select-air">
         <option value="all">Все сферы</option>
@@ -312,7 +301,6 @@
       <button type="button" class="btn-dark" id="applyFltBtn">Показать результаты</button>
     </div>
   </div>
-  <!-- ОКНО ОТКЛИКА (ВЫБОР РЕЗЮМЕ + СКРИНИНГ-ВОПРОС) -->
   <div id="modal-apply" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-apply"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -321,15 +309,12 @@
     </div>
     <div class="modal-scroll">
       <div id="applyJobTitle" style="font-size:18px;font-weight:700;margin-bottom:16px;"></div>
-
       <label class="label">Выберите резюме для отправки</label>
       <select id="applyResumeSelect" class="select-air"></select>
-
       <div id="screeningBox" style="display:none;padding:14px;border-radius:12px;background:var(--surface);margin-bottom:14px;">
         <label class="label" id="screeningQText" style="color:var(--brand);"></label>
         <input type="text" id="screeningAInput" class="input-air" style="margin-bottom:0;" placeholder="Ваш ответ работодателю...">
       </div>
-
       <label class="label">Сопроводительное письмо</label>
       <textarea id="applyCoverIn" class="textarea-air" placeholder="Расскажите, чем вы можете быть полезны..."></textarea>
     </div>
@@ -338,7 +323,6 @@
     </div>
   </div>
 
-  <!-- ФОРМА ВАКАНСИИ -->
   <div id="modal-post-job" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-post-job"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -351,6 +335,14 @@
       <label class="label">Доход (₽)</label><input type="text" id="jobSalaryIn" class="input-air" placeholder="Например: 90 000 ₽ на руки">
       <label class="label">Название компании *</label><input type="text" id="jobCompanyIn" class="input-air" placeholder="Например: Студия НОК">
       <label class="label">О компании (для визитки работодателя)</label><textarea id="jobCompAboutIn" class="textarea-air" placeholder="Чем занимается компания, сколько человек в команде..."></textarea>
+      <label class="label">ДНК и атмосфера компании</label>
+      <select id="jobVibeIn" class="select-air">
+        <option value="Премиум-сегмент и громкий бренд">Премиум-сегмент и громкий бренд</option>
+        <option value="Свобода и драйв без бюрократии">Свобода и драйв без бюрократии</option>
+        <option value="Уютный локальный бизнес и баланс">Уютный локальный бизнес и баланс</option>
+        <option value="Помощь с релокацией / жильем">Помощь с релокацией / жильем</option>
+        <option value="Высокий процент / доход без потолка">Высокий процент / доход без потолка</option>
+      </select>
       <label class="label">Город</label><input type="text" id="jobCityIn" class="input-air" placeholder="Уфа или Удаленно">
       <label class="label">Сфера</label>
       <select id="jobCatIn" class="select-air">
@@ -376,14 +368,6 @@
         <option value="От 3 лет">От 3 лет</option><option value="Более 6 лет">Более 6 лет</option>
       </select>
       <label class="label">Ключевые навыки (через запятую)</label><input type="text" id="jobSkillsIn" class="input-air" placeholder="Figma, UI/UX, Типографика">
-       <label class="label">ДНК и атмосфера компании</label>
-      <select id="jobVibeIn" class="select-air">
-        <option value="Премиум-сегмент и громкий бренд">Премиум-сегмент и громкий бренд</option>
-        <option value="Свобода и драйв без бюрократии">Свобода и драйв без бюрократии</option>
-        <option value="Уютный локальный бизнес и баланс">Уютный локальный бизнес и баланс</option>
-        <option value="Помощь с релокацией / жильем">Помощь с релокацией / жильем</option>
-        <option value="Высокий процент / доход без потолка">Высокий процент / доход без потолка</option>
-      </select>
       <label class="label">Обязанности</label><textarea id="jobDescIn" class="textarea-air"></textarea>
       <label class="label">Требования</label><textarea id="jobReqIn" class="textarea-air"></textarea>
       <label class="label">Условия</label><textarea id="jobCondIn" class="textarea-air"></textarea>
@@ -395,7 +379,6 @@
     </div>
   </div>
 
-  <!-- КОНСТРУКТОР РЕЗЮМЕ (НЕСКОЛЬКО МЕСТ РАБОТЫ) -->
   <div id="modal-post-res" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-post-res"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -431,7 +414,7 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = 'https://gppfxhdmaxszgxkmduyy.supabase.co';
+    const SUPABASE_URL = 'https:/' + '/gppfxhdmaxszgxkmduyy.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwcGZ4aGRtYXhzemd4a21kdXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc5MTIsImV4cCI6MjExMTg1MzkxMn0.WCjfmXLH8AXfH8Syg3ZqT8d97rb9kxjWKgMdzVTKiNs';
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
@@ -445,18 +428,21 @@
       }
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const role = (urlParams.get('app') === 'business') ? 'employer' : 'seeker';
+    document.title = (role === 'employer') ? 'НОК Бизнес' : 'НОК Вакансии';
+
     document.getElementById('profileName').innerText = user.name;
     document.getElementById('profAvatar').innerText = (user.name[0] || 'Н').toUpperCase();
     document.getElementById('resNameIn').value = user.name;
     if (user.username) { document.getElementById('jobUserIn').value = user.username; document.getElementById('resUserIn').value = user.username; }
-       const urlParams = new URLSearchParams(window.location.search);
-    let role = (urlParams.get('app') === 'business') ? 'employer' : 'seeker';
+
     let jobs = [], resumes = [], apps = [];
     let favs = JSON.parse(localStorage.getItem('nok_favs') || '[]');
     let recentIds = JSON.parse(localStorage.getItem('nok_recent') || '[]');
     let savedSearches = JSON.parse(localStorage.getItem('nok_searches') || '[]');
     let sortMode = 'default', query = '', appFilter = 'all';
-    let flt = { cat: 'all', city: '', minSal: 0, onlySal: false, emp: 'all', sched: 'all', exp: 'all', vibe: 'all' };
+    let flt = { cat: 'all', vibe: 'all', city: '', minSal: 0, onlySal: false, emp: 'all', sched: 'all', exp: 'all' };
 
     const catNames = {
       it: 'IT и разработка', design: 'Дизайн и контент', marketing: 'Маркетинг и PR', sales: 'Продажи',
@@ -472,20 +458,10 @@
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
     document.getElementById('openFltBtn').onclick = () => openM('modal-filters');
 
-    document.querySelectorAll('.air-mode-btn').forEach(btn => {
-      btn.onclick = function() {
-        role = this.dataset.role;
-        localStorage.setItem('nok_role', role);
-        syncRoleUI(); renderAll();
-      };
-    });
-
     function syncRoleUI() {
       const s = role === 'seeker';
-      document.getElementById('modeSeeker').classList.toggle('active', s);
-      document.getElementById('modeEmployer').classList.toggle('active', !s);
       document.getElementById('searchInput').placeholder = s ? 'Должность, компания или навык' : 'Должность, навык или город';
-      document.getElementById('profileRoleBadge').innerText = s ? 'Соискатель на НОК' : 'Работодатель на НОК';
+      document.getElementById('profileRoleBadge').innerText = s ? 'НОК Вакансии · Соискатель' : 'НОК Бизнес · Работодатель';
       document.getElementById('createNewBtn').innerText = s ? '+ Создать резюме' : '+ Разместить вакансию';
       document.getElementById('myItemsHeading').innerText = s ? 'Мои резюме' : 'Мои вакансии';
     }
@@ -530,14 +506,10 @@
     };
 
     document.getElementById('resetFltBtn').onclick = () => {
-      document.getElementById('fltCategory').value = 'all';
-      document.getElementById('fltVibe').value = 'all';
-      document.getElementById('fltCity').value = '';
-      document.getElementById('fltMinSal').value = '';
-      document.getElementById('fltOnlySal').checked = false;
-      document.getElementById('fltEmp').value = 'all';
-      document.getElementById('fltSched').value = 'all';
-      document.getElementById('fltExp').value = 'all';
+      document.getElementById('fltCategory').value = 'all'; document.getElementById('fltVibe').value = 'all';
+      document.getElementById('fltCity').value = ''; document.getElementById('fltMinSal').value = '';
+      document.getElementById('fltOnlySal').checked = false; document.getElementById('fltEmp').value = 'all';
+      document.getElementById('fltSched').value = 'all'; document.getElementById('fltExp').value = 'all';
       document.getElementById('applyFltBtn').click();
     };
 
@@ -559,8 +531,8 @@
 
     window.applySavedSearch = idx => {
       flt = { ...savedSearches[idx].flt };
-      document.getElementById('fltCategory').value = flt.cat; document.getElementById('fltCity').value = flt.city;
-      document.getElementById('fltMinSal').value = flt.minSal || ''; document.getElementById('fltOnlySal').checked = flt.onlySal;
+      document.getElementById('fltCategory').value = flt.cat; document.getElementById('fltVibe').value = flt.vibe || 'all';
+      document.getElementById('fltCity').value = flt.city; document.getElementById('fltMinSal').value = flt.minSal || '';
       updateCapSub(); renderMain();
     };
     window.delSavedSearch = (e, idx) => { e.stopPropagation(); savedSearches.splice(idx, 1); localStorage.setItem('nok_searches', JSON.stringify(savedSearches)); renderSavedSearches(); };
@@ -703,7 +675,7 @@
             '<div class="sb3-col"><div class="sb3-val">' + (item.experience || 'Любой') + '</div><div class="sb3-lbl">Опыт</div></div>' +
             '<div class="sb3-col"><div class="sb3-val">' + (item.schedule || 'Гибкий') + '</div><div class="sb3-lbl">График</div></div>' +
             '<div class="sb3-col"><div class="sb3-val">' + (item.employment || 'Полная') + '</div><div class="sb3-lbl">Занятость</div></div>' +
-          '</div>' 
+          '</div>' +
           (item.vibe ? '<div style="padding:12px 14px;border-radius:12px;background:var(--surface);margin-bottom:14px;font-size:13px;"><b>ДНК компании:</b> ' + item.vibe + '</div>' : '') +
           '<div class="host-row" id="openCompCard">' +
             '<div class="host-avatar">' + (compName[0] || 'К').toUpperCase() + '</div>' +
@@ -965,9 +937,9 @@
         document.getElementById('jobSalaryIn').value = it.salary || '';
         document.getElementById('jobCompanyIn').value = it.company || '';
         document.getElementById('jobCompAboutIn').value = it.company_about || '';
+        document.getElementById('jobVibeIn').value = it.vibe || 'Премиум-сегмент и громкий бренд';
         document.getElementById('jobCityIn').value = it.city || '';
         document.getElementById('jobCatIn').value = it.category || 'it';
-        document.getElementById('jobVibeIn').value = it.vibe || 'Премиум-сегмент и громкий бренд';
         document.getElementById('jobEmpIn').value = it.employment || 'Полная занятость';
         document.getElementById('jobSchedIn').value = it.schedule || 'Удаленно';
         document.getElementById('jobExpIn').value = it.experience || 'Нет опыта';
@@ -1002,12 +974,13 @@
       if (!title || !hr_username) return msgBox('Укажите должность и ник в Telegram');
       const body = {
         title, salary: document.getElementById('jobSalaryIn').value.trim(), company: document.getElementById('jobCompanyIn').value.trim(),
-        company_about: document.getElementById('jobCompAboutIn').value.trim(), city: document.getElementById('jobCityIn').value.trim(),
-        category: document.getElementById('jobCatIn').value, vibe: document.getElementById('jobVibeIn').value, employment: document.getElementById('jobEmpIn').value,
-        schedule: document.getElementById('jobSchedIn').value, experience: document.getElementById('jobExpIn').value,
-        skills: document.getElementById('jobSkillsIn').value.trim(), desc: document.getElementById('jobDescIn').value.trim(),
-        requirements: document.getElementById('jobReqIn').value.trim(), conditions: document.getElementById('jobCondIn').value.trim(),
-        screening_q: document.getElementById('jobScreenQIn').value.trim(), hr_username, author_id: user.id, status: 'active'
+        company_about: document.getElementById('jobCompAboutIn').value.trim(), vibe: document.getElementById('jobVibeIn').value,
+        city: document.getElementById('jobCityIn').value.trim(), category: document.getElementById('jobCatIn').value,
+        employment: document.getElementById('jobEmpIn').value, schedule: document.getElementById('jobSchedIn').value,
+        experience: document.getElementById('jobExpIn').value, skills: document.getElementById('jobSkillsIn').value.trim(),
+        desc: document.getElementById('jobDescIn').value.trim(), requirements: document.getElementById('jobReqIn').value.trim(),
+        conditions: document.getElementById('jobCondIn').value.trim(), screening_q: document.getElementById('jobScreenQIn').value.trim(),
+        hr_username, author_id: user.id, status: 'active'
       };
       if (['девушк', 'парен', 'славян', 'казино', 'ставки', 'вебкам', 'интим'].some(w => (title + ' ' + body.desc + ' ' + body.requirements).toLowerCase().includes(w))) return msgBox('Авто-модерация: уберите запрещенные слова');
       this.disabled = true;
@@ -1038,4 +1011,3 @@
   </script>
 </body>
 </html>
-
