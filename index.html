@@ -1085,7 +1085,13 @@
         hr_username, author_id: user.id, status: 'active'
       };
       if (['девушк', 'парен', 'славян', 'казино', 'ставки', 'вебкам', 'интим'].some(w => (title + ' ' + body.desc + ' ' + body.requirements).toLowerCase().includes(w))) return msgBox('Авто-модерация: уберите запрещенные слова');
-      this.disabled = true;
+            const norm = s => (s || '').toLowerCase().replace(/[^а-яa-z0-9]/g, '');
+      const isDuplicate = jobs.some(j =>
+        String(j.id) !== String(editId) && j.status !== 'archived' &&
+        norm(j.company) === norm(body.company) && norm(j.title) === norm(body.title) && norm(j.city) === norm(body.city)
+      );
+      if (isDuplicate) return msgBox('Такая вакансия от этой компании в данном городе уже есть в ленте', true);
+this.disabled = true;
       const url = editId ? (SUPABASE_URL + '/rest/v1/jobs?id=eq.' + editId) : (SUPABASE_URL + '/rest/v1/jobs');
       const res = await fetch(url, { method: editId ? 'PATCH' : 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
       this.disabled = false;
