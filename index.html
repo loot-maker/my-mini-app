@@ -70,10 +70,22 @@
     .modal-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
     .circle-icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-dark); background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .modal-scroll { flex: 1; overflow-y: auto; padding: 20px 16px 110px; }
-    .stats-box-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--border-dark); border-radius: 14px; padding: 14px 8px; margin: 16px 0; text-align: center; }
-    .sb3-col:not(:last-child) { border-right: 1px solid var(--border); }
-    .sb3-val { font-size: 14px; font-weight: 700; }
-    .sb3-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stats-box-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--surface); border-radius: 14px; padding: 14px 8px; margin: 14px 0; text-align: center; }
+    .sb3-col:not(:last-child) { border-right: 1px solid var(--border-dark); }
+    .sb3-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .sb3-val { font-size: 13px; font-weight: 700; }
+    .dna-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .dna-row:last-child { border-bottom: none; }
+    .dna-pills { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .dna-pill { padding: 4px 9px; border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 11px; }
+    .dna-pill.on { background: var(--text); color: var(--bg); font-weight: 700; }
+    .btn-coral, .btn-dark, .btn-outline, .air-card, .nav-item, .round-flt-btn, .circle-icon-btn { transition: transform 0.12s ease, opacity 0.12s ease; }
+    .btn-coral:active, .btn-dark:active, .btn-outline:active, .nav-item:active, .round-flt-btn:active, .circle-icon-btn:active { transform: scale(0.96); }
+    .air-card:active { transform: scale(0.985); }
+    .snackbar { position: fixed; bottom: 88px; left: 16px; right: 16px; background: #222222; color: #FFFFFF; padding: 13px 16px; border-radius: 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 999; opacity: 0; transform: translateY(14px); pointer-events: none; transition: all 0.25s ease; }
+    .snackbar.show { opacity: 1; transform: translateY(0); }
+    @media (prefers-color-scheme: dark) { .snackbar { background: #2C2C30; border: 1px solid rgba(255,255,255,0.12); } }
+}
     .host-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 16px 0; cursor: pointer; }
     .host-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
     .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 12px 16px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; z-index: 210; }
@@ -182,7 +194,8 @@
     </div>
   </main>
 
-  <nav class="bottom-nav">
+    <div id="snackbar" class="snackbar"></div>
+<nav class="bottom-nav">
     <button type="button" class="nav-item active" data-tab="tab-search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <span>Поиск</span>
@@ -225,14 +238,20 @@
       <button type="button" class="btn-ghost" id="resetFltBtn">Очистить</button>
     </div>
     <div class="modal-scroll">
-      <label class="label">ДНК и атмосфера компании</label>
-      <select id="fltVibe" class="select-air">
-        <option value="all">Любая атмосфера</option>
-        <option value="Премиум-сегмент и громкий бренд">Премиум-сегмент и громкий бренд</option>
-        <option value="Свобода и драйв без бюрократии">Свобода и драйв без бюрократии</option>
-        <option value="Уютный локальный бизнес и баланс">Уютный локальный бизнес и баланс</option>
-        <option value="Помощь с релокацией / жильем">Помощь с релокацией / жильем</option>
-        <option value="Высокий процент / доход без потолка">Высокий процент / доход без потолка</option>
+            <label class="label">ДНК и атмосфера компании</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <select id="fltVibeScale" class="select-air" style="margin:0;"><option value="all">Любой масштаб</option><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
+        <select id="fltVibeMgmt" class="select-air" style="margin:0;"><option value="all">Любое управление</option><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Без бюрократии</option></select>
+        <select id="fltVibePace" class="select-air" style="margin:0;"><option value="all">Любой ритм</option><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
+        <select id="fltVibeAtm" class="select-air" style="margin:0;"><option value="all">Любая атмосфера</option><option value="Сдержанная и деловая">Деловая атмосфера</option><option value="Открытая и неформальная">Неформальная</option></select>
+        <select id="fltVibeDist" class="select-air" style="margin:0;"><option value="all">Любая дистанция</option><option value="Через руководителя">Через руководителя</option><option value="Прямой контакт с основателем">Прямой контакт</option></select>
+        <select id="fltVibeGoal" class="select-air" style="margin:0;"><option value="all">Любая цель</option><option value="Стабильность и баланс">Стабильность</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
+      </div>
+      <select id="fltVibeBonus" class="select-air">
+        <option value="all">Любые бонусы под цели</option>
+        <option value="Помощь с жильём / релокацией">Помощь с жильём / релокацией</option>
+        <option value="Доход без потолка">Доход без потолка</option>
+        <option value="Обучение от лидеров">Обучение от лидеров</option>
       </select>
 
       <label class="label">Сфера деятельности</label>
@@ -336,13 +355,21 @@
       <label class="label">Название компании *</label><input type="text" id="jobCompanyIn" class="input-air" placeholder="Например: Студия НОК">
       <label class="label">О компании (для визитки работодателя)</label><textarea id="jobCompAboutIn" class="textarea-air" placeholder="Чем занимается компания, сколько человек в команде..."></textarea>
       <label class="label">ДНК и атмосфера компании</label>
-      <select id="jobVibeIn" class="select-air">
-        <option value="Премиум-сегмент и громкий бренд">Премиум-сегмент и громкий бренд</option>
-        <option value="Свобода и драйв без бюрократии">Свобода и драйв без бюрократии</option>
-        <option value="Уютный локальный бизнес и баланс">Уютный локальный бизнес и баланс</option>
-        <option value="Помощь с релокацией / жильем">Помощь с релокацией / жильем</option>
-        <option value="Высокий процент / доход без потолка">Высокий процент / доход без потолка</option>
-      </select>
+           <label class="label">ДНК и атмосфера компании (6 осей)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <select id="jVibeScale" class="select-air" style="margin:0;"><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
+        <select id="jVibeMgmt" class="select-air" style="margin:0;"><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Свобода без бюрократии</option></select>
+        <select id="jVibePace" class="select-air" style="margin:0;"><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
+        <select id="jVibeAtm" class="select-air" style="margin:0;"><option value="Сдержанная и деловая">Сдержанная и деловая</option><option value="Открытая и неформальная">Открытая и неформальная</option></select>
+        <select id="jVibeDist" class="select-air" style="margin:0;"><option value="Через руководителя">Через руководителя</option><option value="Прямой контакт с основателем">Прямой контакт с основателем</option></select>
+        <select id="jVibeGoal" class="select-air" style="margin:0;"><option value="Стабильность и баланс">Стабильность и баланс</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:13px;">
+        <label><input type="checkbox" class="j-bonus" value="Помощь с жильём / релокацией"> Помощь с жильём / релокацией</label>
+        <label><input type="checkbox" class="j-bonus" value="Доход без потолка"> Доход без потолка</label>
+        <label><input type="checkbox" class="j-bonus" value="Обучение от лидеров"> Обучение от лидеров</label>
+      </div>
+
       <label class="label">Город</label><input type="text" id="jobCityIn" class="input-air" placeholder="Уфа или Удаленно">
       <label class="label">Сфера</label>
       <select id="jobCatIn" class="select-air">
@@ -443,7 +470,7 @@
     let recentIds = JSON.parse(localStorage.getItem('nok_recent') || '[]');
     let savedSearches = JSON.parse(localStorage.getItem('nok_searches') || '[]');
     let sortMode = 'default', query = '', appFilter = 'all';
-    let flt = { cat: 'all', vibe: 'all', city: '', minSal: 0, onlySal: false, emp: 'all', sched: 'all', exp: 'all' };
+    let flt = { cat: 'all', scale: 'all', mgmt: 'all', pace: 'all', atm: 'all', dist: 'all', goal: 'all', bonus: 'all', city: '', minSal: 0, onlySal: false, emp: 'all', sched: 'all', exp: 'all' };
 
     const catNames = {
       it: 'IT и разработка', design: 'Дизайн и контент', marketing: 'Маркетинг и PR', sales: 'Продажи',
@@ -452,8 +479,30 @@
       prod: 'Производство', hr: 'HR и кадры', law: 'Юристы', other: 'Другое'
     };
 
-    function msgBox(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
-    function openM(id) { document.getElementById(id).classList.add('open'); }
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'success' || type === 'error') tg.HapticFeedback.notificationOccurred(type);
+      else tg.HapticFeedback.impactOccurred(type || 'light');
+    }
+
+    let sbTimer = null;
+    function msgBox(t, isErr) {
+      haptic(isErr ? 'error' : 'success');
+      const sb = document.getElementById('snackbar');
+      if (!sb) return;
+      sb.innerText = t;
+      sb.classList.add('show');
+      clearTimeout(sbTimer);
+      sbTimer = setTimeout(() => sb.classList.remove('show'), 2600);
+    }
+
+    function parseVibe(v) {
+      if (!v) return null;
+      try { const obj = JSON.parse(v); if (obj && typeof obj === 'object') return obj; } catch(e) {}
+      return { legacy: v };
+    }
+
+    function openM(id) { haptic('light'); document.getElementById(id).classList.add('open'); }
     function closeM(id) { document.getElementById(id).classList.remove('open'); }
 
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
@@ -461,7 +510,7 @@
 
     function syncRoleUI() {
       const s = role === 'seeker';
-      document.getElementById('searchInput').placeholder = s ? 'Должность, компания или навык' : 'Должность, навык или город';
+      document.getElementById('searchInput').placeholder = s ? 'Поиск вакансий' : 'Поиск специалистов';
       document.getElementById('profileRoleBadge').innerText = s ? 'НОК Вакансии · Соискатель' : 'НОК Бизнес · Работодатель';
       document.getElementById('createNewBtn').innerText = s ? '+ Создать резюме' : '+ Разместить вакансию';
       document.getElementById('myItemsHeading').innerText = s ? 'Мои резюме' : 'Мои вакансии';
@@ -469,6 +518,7 @@
 
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.onclick = function() {
+        haptic('light');
         document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
         this.classList.add('active');
@@ -493,7 +543,13 @@
     document.getElementById('applyFltBtn').onclick = () => {
       flt = {
         cat: document.getElementById('fltCategory').value,
-        vibe: document.getElementById('fltVibe').value,
+        scale: document.getElementById('fltVibeScale').value,
+        mgmt: document.getElementById('fltVibeMgmt').value,
+        pace: document.getElementById('fltVibePace').value,
+        atm: document.getElementById('fltVibeAtm').value,
+        dist: document.getElementById('fltVibeDist').value,
+        goal: document.getElementById('fltVibeGoal').value,
+        bonus: document.getElementById('fltVibeBonus').value,
         city: document.getElementById('fltCity').value.trim(),
         minSal: parseInt(document.getElementById('fltMinSal').value) || 0,
         onlySal: document.getElementById('fltOnlySal').checked,
@@ -501,18 +557,18 @@
         sched: document.getElementById('fltSched').value,
         exp: document.getElementById('fltExp').value
       };
-      const hasFlt = flt.cat !== 'all' || flt.vibe !== 'all' || flt.city || flt.minSal > 0 || flt.onlySal || flt.emp !== 'all' || flt.sched !== 'all' || flt.exp !== 'all';
+      const hasFlt = flt.cat !== 'all' || flt.scale !== 'all' || flt.mgmt !== 'all' || flt.pace !== 'all' || flt.atm !== 'all' || flt.dist !== 'all' || flt.goal !== 'all' || flt.bonus !== 'all' || flt.city || flt.minSal > 0 || flt.onlySal || flt.emp !== 'all' || flt.sched !== 'all' || flt.exp !== 'all';
       document.getElementById('fltBadge').style.display = hasFlt ? 'block' : 'none';
       updateCapSub(); closeM('modal-filters'); renderMain();
     };
 
     document.getElementById('resetFltBtn').onclick = () => {
-      document.getElementById('fltCategory').value = 'all'; document.getElementById('fltVibe').value = 'all';
+      ['fltCategory','fltVibeScale','fltVibeMgmt','fltVibePace','fltVibeAtm','fltVibeDist','fltVibeGoal','fltVibeBonus','fltEmp','fltSched','fltExp'].forEach(id => document.getElementById(id).value = 'all');
       document.getElementById('fltCity').value = ''; document.getElementById('fltMinSal').value = '';
-      document.getElementById('fltOnlySal').checked = false; document.getElementById('fltEmp').value = 'all';
-      document.getElementById('fltSched').value = 'all'; document.getElementById('fltExp').value = 'all';
+      document.getElementById('fltOnlySal').checked = false;
       document.getElementById('applyFltBtn').click();
     };
+
 
     document.getElementById('saveSearchBtn').onclick = () => {
       const title = (catNames[flt.cat] || 'Все сферы') + (flt.city ? ', ' + flt.city : '') + (flt.minSal ? ' от ' + flt.minSal + '₽' : '');
@@ -590,7 +646,17 @@
       let list = (isJob ? jobs : resumes).filter(it => {
         if (it.status === 'archived') return false;
         if (flt.cat !== 'all' && it.category !== flt.cat) return false;
-        if (isJob && flt.vibe !== 'all' && it.vibe !== flt.vibe) return false;
+        if (isJob) {
+          const vb = parseVibe(it.vibe) || {};
+          if (flt.scale !== 'all' && vb.scale !== flt.scale) return false;
+          if (flt.mgmt !== 'all' && vb.mgmt !== flt.mgmt) return false;
+          if (flt.pace !== 'all' && vb.pace !== flt.pace) return false;
+          if (flt.atm !== 'all' && vb.atm !== flt.atm) return false;
+          if (flt.dist !== 'all' && vb.dist !== flt.dist) return false;
+          if (flt.goal !== 'all' && vb.goal !== flt.goal) return false;
+          if (flt.bonus !== 'all' && !(vb.bonuses || []).includes(flt.bonus)) return false;
+        }
+
         if (flt.city && !(it.city || '').toLowerCase().includes(flt.city.toLowerCase())) return false;
         const sal = parseNum(it.salary);
         if (flt.onlySal && !sal) return false;
@@ -665,27 +731,47 @@
       const foot = document.getElementById('detailFooter');
       const skillsHtml = item.skills ? '<div class="sec-divider"><h4 style="margin-bottom:8px;">Навыки</h4><div class="tags-cloud">' + item.skills.split(',').map(s => '<span class="air-tag">' + s.trim() + '</span>').join('') + '</div></div>' : '';
 
-      if (isJob) {
+            if (isJob) {
         const applied = apps.some(a => String(a.job_id) === String(item.id) && a.seeker_id === user.id);
         const compName = item.company || 'Прямой работодатель';
         const similar = jobs.filter(j => j.id !== item.id && j.category === item.category && j.status !== 'archived').slice(0, 2);
 
-        body.innerHTML = '<h1 style="font-size:24px;font-weight:800;line-height:1.25;margin-bottom:6px;">' + item.title + '</h1>' +
-          '<div style="font-size:14px;color:var(--muted);">' + (item.city || 'Любой город') + ' · Просмотров: ' + (item.views || 0) + '</div>' +
+        const vb = parseVibe(item.vibe);
+        let dnaHtml = '';
+        if (vb && !vb.legacy) {
+          const rows = [
+            ['Масштаб', ['Локальный бизнес', 'Стартап', 'Премиум-бренд'], vb.scale],
+            ['Управление', ['По регламенту', 'Свобода без бюрократии'], vb.mgmt],
+            ['Ритм', ['Спокойный темп', 'Высокий драйв'], vb.pace],
+            ['Атмосфера', ['Сдержанная и деловая', 'Открытая и неформальная'], vb.atm],
+            ['Дистанция', ['Через руководителя', 'Прямой контакт с основателем'], vb.dist],
+            ['Цель', ['Стабильность и баланс', 'Карьерный взлёт'], vb.goal]
+          ];
+          const bHtml = (vb.bonuses && vb.bonuses.length) ? '<div class="tags-cloud" style="margin-top:10px;">' + vb.bonuses.map(b => '<span class="air-tag" style="background:var(--surface);font-weight:600;">' + b + '</span>').join('') + '</div>' : '';
+          dnaHtml = '<div class="sec-divider"><h4 style="margin-bottom:8px;">ДНК и атмосфера компании</h4>' +
+            rows.map(r => '<div class="dna-row"><span style="color:var(--muted);">' + r[0] + '</span><div class="dna-pills">' + r[1].map(opt => '<span class="dna-pill' + (opt === r[2] ? ' on' : '') + '">' + opt + '</span>').join('') + '</div></div>').join('') +
+            bHtml + '</div>';
+        } else if (vb && vb.legacy) {
+          dnaHtml = '<div style="padding:12px 14px;border-radius:12px;background:var(--surface);margin:12px 0;font-size:13px;"><b>ДНК компании:</b> ' + vb.legacy + '</div>';
+        }
+
+        body.innerHTML = '<h1 style="font-size:24px;font-weight:800;line-height:1.25;margin-bottom:4px;">' + item.title + '</h1>' +
+          '<div style="font-size:18px;font-weight:700;color:var(--brand);margin-bottom:4px;">' + (item.salary || 'Доход по договоренности') + '</div>' +
+          '<div style="font-size:13px;color:var(--muted);">' + (item.city || 'Любой город') + '</div>' +
           '<div class="stats-box-3">' +
-            '<div class="sb3-col"><div class="sb3-val">' + (item.experience || 'Любой') + '</div><div class="sb3-lbl">Опыт</div></div>' +
-            '<div class="sb3-col"><div class="sb3-val">' + (item.schedule || 'Гибкий') + '</div><div class="sb3-lbl">График</div></div>' +
-            '<div class="sb3-col"><div class="sb3-val">' + (item.employment || 'Полная') + '</div><div class="sb3-lbl">Занятость</div></div>' +
+            '<div class="sb3-col"><div class="sb3-lbl">Занятость</div><div class="sb3-val">' + (item.employment || 'Полная') + '</div></div>' +
+            '<div class="sb3-col"><div class="sb3-lbl">График</div><div class="sb3-val">' + (item.schedule || 'Гибкий') + '</div></div>' +
+            '<div class="sb3-col"><div class="sb3-lbl">Опыт</div><div class="sb3-val">' + (item.experience || 'Любой') + '</div></div>' +
           '</div>' +
-          (item.vibe ? '<div style="padding:12px 14px;border-radius:12px;background:var(--surface);margin-bottom:14px;font-size:13px;"><b>ДНК компании:</b> ' + item.vibe + '</div>' : '') +
           '<div class="host-row" id="openCompCard">' +
             '<div class="host-avatar">' + (compName[0] || 'К').toUpperCase() + '</div>' +
-            '<div style="flex:1;"><div style="font-weight:700;font-size:15px;">' + compName + '</div><div style="font-size:12px;color:var(--muted);">Нажмите, чтобы открыть профиль компании</div></div>' +
+            '<div style="flex:1;"><div style="font-weight:700;font-size:15px;">' + compName + '</div><div style="font-size:12px;color:var(--muted);">Прямой работодатель · Вакансий: ' + (jobs.filter(j => j.company === compName && j.status !== 'archived').length || 1) + '</div></div>' +
             '<svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
           '</div>' +
-          '<div style="margin:14px 0;"><h4 style="margin-bottom:6px;">Обязанности</h4><p style="font-size:14px;line-height:1.55;white-space:pre-line;">' + (item.desc || 'Не указано') + '</p></div>' +
-          (item.requirements ? '<div class="sec-divider"><h4 style="margin-bottom:6px;">Требования</h4><p style="font-size:14px;line-height:1.55;white-space:pre-line;">' + item.requirements + '</p></div>' : '') +
-          (item.conditions ? '<div class="sec-divider"><h4 style="margin-bottom:6px;">Условия</h4><p style="font-size:14px;line-height:1.55;white-space:pre-line;">' + item.conditions + '</p></div>' : '') +
+          dnaHtml +
+          '<div style="margin:14px 0;"><h4 style="margin-bottom:8px;">Обязанности</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line;">' + (item.desc || 'Не указано') + '</p></div>' +
+          (item.requirements ? '<div class="sec-divider"><h4 style="margin-bottom:8px;">Требования</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line;">' + item.requirements + '</p></div>' : '') +
+          (item.conditions ? '<div class="sec-divider"><h4 style="margin-bottom:8px;">Условия</h4><p style="font-size:14px;line-height:1.6;white-space:pre-line;">' + item.conditions + '</p></div>' : '') +
           skillsHtml +
           (similar.length ? '<div class="sec-divider"><h4 style="margin-bottom:12px;">Похожие вакансии</h4><div id="simBox"></div></div>' : '');
 
@@ -938,7 +1024,14 @@
         document.getElementById('jobSalaryIn').value = it.salary || '';
         document.getElementById('jobCompanyIn').value = it.company || '';
         document.getElementById('jobCompAboutIn').value = it.company_about || '';
-        document.getElementById('jobVibeIn').value = it.vibe || 'Премиум-сегмент и громкий бренд';
+        const vb = parseVibe(it.vibe) || {};
+        document.getElementById('jVibeScale').value = vb.scale || 'Локальный бизнес';
+        document.getElementById('jVibeMgmt').value = vb.mgmt || 'По регламенту';
+        document.getElementById('jVibePace').value = vb.pace || 'Спокойный темп';
+        document.getElementById('jVibeAtm').value = vb.atm || 'Сдержанная и деловая';
+        document.getElementById('jVibeDist').value = vb.dist || 'Через руководителя';
+        document.getElementById('jVibeGoal').value = vb.goal || 'Стабильность и баланс';
+        document.querySelectorAll('.j-bonus').forEach(cb => cb.checked = (vb.bonuses || []).includes(cb.value));
         document.getElementById('jobCityIn').value = it.city || '';
         document.getElementById('jobCatIn').value = it.category || 'it';
         document.getElementById('jobEmpIn').value = it.employment || 'Полная занятость';
@@ -975,9 +1068,17 @@
       if (!title || !hr_username) return msgBox('Укажите должность и ник в Telegram');
       const body = {
         title, salary: document.getElementById('jobSalaryIn').value.trim(), company: document.getElementById('jobCompanyIn').value.trim(),
-        company_about: document.getElementById('jobCompAboutIn').value.trim(), vibe: document.getElementById('jobVibeIn').value,
-        city: document.getElementById('jobCityIn').value.trim(), category: document.getElementById('jobCatIn').value,
+        company_about: document.getElementById('jobCompAboutIn').value.trim(), city: document.getElementById('jobCityIn').value.trim(), category: document.getElementById('jobCatIn').value,
         employment: document.getElementById('jobEmpIn').value, schedule: document.getElementById('jobSchedIn').value,
+                vibe: JSON.stringify({
+          scale: document.getElementById('jVibeScale').value,
+          mgmt: document.getElementById('jVibeMgmt').value,
+          pace: document.getElementById('jVibePace').value,
+          atm: document.getElementById('jVibeAtm').value,
+          dist: document.getElementById('jVibeDist').value,
+          goal: document.getElementById('jVibeGoal').value,
+          bonuses: Array.from(document.querySelectorAll('.j-bonus:checked')).map(c => c.value)
+        }),
         experience: document.getElementById('jobExpIn').value, skills: document.getElementById('jobSkillsIn').value.trim(),
         desc: document.getElementById('jobDescIn').value.trim(), requirements: document.getElementById('jobReqIn').value.trim(),
         conditions: document.getElementById('jobCondIn').value.trim(), screening_q: document.getElementById('jobScreenQIn').value.trim(),
