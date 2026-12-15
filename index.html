@@ -31,31 +31,26 @@
     .sp-mod { aspect-ratio: 1; }
     .splash-title { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.8px; margin-bottom: 10px; }
     .splash-sub { font-size: 14px; color: var(--muted); line-height: 1.5; }
-        @keyframes unitFlow {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+            @keyframes unitGlow {
+      0% { background-position: 0% 50%; filter: drop-shadow(0 4px 0 rgba(126,232,250,0.4)) drop-shadow(0 0 24px rgba(126,232,250,0.75)); }
+      33% { background-position: 50% 100%; filter: drop-shadow(0 4px 0 rgba(128,255,114,0.4)) drop-shadow(0 0 26px rgba(128,255,114,0.75)); }
+      66% { background-position: 100% 50%; filter: drop-shadow(0 4px 0 rgba(255,240,124,0.4)) drop-shadow(0 0 26px rgba(255,240,124,0.75)); }
+      100% { background-position: 0% 50%; filter: drop-shadow(0 4px 0 rgba(229,140,138,0.4)) drop-shadow(0 0 24px rgba(229,140,138,0.75)); }
     }
     .unit-3d-wrap {
       position: relative; display: flex; align-items: center; justify-content: center;
-      margin: 28px auto; padding: 24px;
-    }
-    .unit-3d-glow {
-      position: absolute; inset: 10px; border-radius: 50%;
-      background: linear-gradient(120deg, var(--c-aqua), var(--c-mint), var(--c-yellow), var(--c-rose), var(--c-coral));
-      background-size: 300% 300%;
-      animation: unitFlow 3.5s ease infinite;
-      filter: blur(34px); opacity: 0.72;
+      margin: 28px auto; padding: 12px;
     }
     .unit-3d-text {
-      position: relative; font-size: 68px; font-weight: 900; letter-spacing: 6px;
-      background: linear-gradient(120deg, var(--c-aqua), var(--c-mint), var(--c-yellow), var(--c-coral), var(--c-aqua));
+      position: relative; font-size: 84px; font-weight: 900; letter-spacing: 5px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(126,232,250,0.65) 35%, rgba(255,255,255,0.85) 60%, rgba(229,140,138,0.65) 100%);
       background-size: 300% 300%;
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      animation: unitFlow 3.5s ease infinite;
-      filter: drop-shadow(0 3px 0 rgba(126, 232, 250, 0.45)) drop-shadow(0 7px 0 rgba(229, 140, 138, 0.35)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.25));
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
+      animation: unitGlow 4s ease infinite;
       user-select: none;
     }
+
 
     .air-header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 12px 16px 6px; }
     .search-capsule {
@@ -174,7 +169,6 @@
       <span>ЮНИТ</span>
     </div>
            <div class="unit-3d-wrap">
-      <div class="unit-3d-glow"></div>
       <div class="unit-3d-text">ЮНИТ</div>
     </div>
 
