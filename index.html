@@ -31,27 +31,6 @@
     .sp-mod { aspect-ratio: 1; }
     .splash-title { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.8px; margin-bottom: 10px; }
     .splash-sub { font-size: 14px; color: var(--muted); line-height: 1.5; }
-            @keyframes unitGlow {
-      0% { background-position: 0% 50%; filter: drop-shadow(0 4px 0 rgba(126,232,250,0.4)) drop-shadow(0 0 24px rgba(126,232,250,0.75)); }
-      33% { background-position: 50% 100%; filter: drop-shadow(0 4px 0 rgba(128,255,114,0.4)) drop-shadow(0 0 26px rgba(128,255,114,0.75)); }
-      66% { background-position: 100% 50%; filter: drop-shadow(0 4px 0 rgba(255,240,124,0.4)) drop-shadow(0 0 26px rgba(255,240,124,0.75)); }
-      100% { background-position: 0% 50%; filter: drop-shadow(0 4px 0 rgba(229,140,138,0.4)) drop-shadow(0 0 24px rgba(229,140,138,0.75)); }
-    }
-    .unit-3d-wrap {
-      position: relative; display: flex; align-items: center; justify-content: center;
-      margin: 28px auto; padding: 12px;
-    }
-    .unit-3d-text {
-      position: relative; font-size: 84px; font-weight: 900; letter-spacing: 5px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(126,232,250,0.65) 35%, rgba(255,255,255,0.85) 60%, rgba(229,140,138,0.65) 100%);
-      background-size: 300% 300%;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
-      animation: unitGlow 4s ease infinite;
-      user-select: none;
-    }
-
-
     .air-header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 12px 16px 6px; }
     .search-capsule {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -168,10 +147,17 @@
       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 1 10 10h-10V2zM2 12a10 10 0 0 0 10 10V12H2z"/></svg>
       <span>ЮНИТ</span>
     </div>
-           <div class="unit-3d-wrap">
-      <div class="unit-3d-text">ЮНИТ</div>
+    <div class="splash-grid">
+      <div class="sp-mod" style="background:var(--c-yellow);border-radius:50% 50% 0 50%;"></div>
+      <div class="sp-mod" style="background:var(--c-mint);border-radius:16px;transform:rotate(45deg) scale(0.76);"></div>
+      <div class="sp-mod" style="background:var(--c-aqua);border-radius:0 50% 50% 0;"></div>
+      <div class="sp-mod" style="border:6px solid var(--c-rose);border-radius:14px;"></div>
+      <div class="sp-mod" style="background:var(--c-coral);border-radius:50%;"></div>
+      <div class="sp-mod" style="background:var(--c-aqua);border-radius:0 0 50% 0;"></div>
+      <div class="sp-mod" style="background:var(--c-rose);border-radius:50% 50% 0 0;"></div>
+      <div class="sp-mod" style="width:0;height:0;border-left:36px solid transparent;border-right:36px solid transparent;border-bottom:68px solid var(--c-coral);margin:auto;"></div>
+      <div class="sp-mod" style="background:var(--c-rose);border-radius:0 50% 0 0;"></div>
     </div>
-
     <div>
       <h1 class="splash-title" id="splashTitle">Находи свои команды и людей по ценностям</h1>
       <p class="splash-sub" id="splashSub">Прямые работодатели, честная атмосфера команд и прозрачный найм без лишнего шума.</p>
@@ -671,7 +657,7 @@
         setTimeout(() => {
           const sp = document.getElementById('splashScreen');
           if (sp) sp.classList.add('hide');
-        }, 1600);
+        }, 900);
       }
     }
     function renderAll() { renderSavedSearches(); renderMain(); renderRecent(); renderFavs(); renderApps(); renderProf(); }
@@ -1232,4 +1218,3 @@
   </script>
 </body>
 </html>
-
