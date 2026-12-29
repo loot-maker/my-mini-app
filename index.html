@@ -3,236 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ЮНИТ Вакансии</title>
+  <title>ЮВОРК</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #FAFAFA; --surface: #FFFFFF; --surface-2: #F2F2F4; --text: #141416; --muted: #71717A;
+      --shell-bg: #141417; --shell-text: #FAFAFA; --shell-muted: #9E9EA9;
+      --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #ECECEF; --text: #141417; --muted: #6E6E77;
       --c-yellow: #FFF07C; --c-mint: #80FF72; --c-aqua: #7EE8FA; --c-rose: #EEC0C6; --c-coral: #E58C8A;
-      --border: #E4E4E7; --border-dark: #D4D4D8;
+      --border: #E4E4E8; --border-dark: #D1D1D6;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0E0E11; --surface: #18181C; --surface-2: #222228; --text: #FAFAFA; --muted: #9E9EA9;
-        --border: #27272E; --border-dark: #363640;
+        --shell-bg: #09090B; --shell-text: #FAFAFA; --shell-muted: #8E8E98;
+        --bg: #121215; --surface: #1B1B20; --surface-2: #25252C; --text: #FAFAFA; --muted: #9898A2;
+        --border: #282830; --border-dark: #383842;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 104px; }
+    body { background: var(--shell-bg); color: var(--text); padding-bottom: 100px; }
 
-    .splash-screen {
-      position: fixed; inset: 0; z-index: 9999; background: var(--bg);
-      display: flex; flex-direction: column; justify-content: space-between; padding: 44px 24px 40px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+    /* Двухуровневый каркас: тёмная шапка + скруглённый лист */
+    .top-shell { background: var(--shell-bg); color: var(--shell-text); padding: 14px 16px 22px; }
+    .shell-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-mark { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+    .shell-greet { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; }
+    .search-bar-row { display: flex; align-items: center; gap: 8px; }
+    .search-pill {
+      flex: 1; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 10px 14px;
     }
-    .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-logo-row { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
-    .splash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 240px; width: 100%; margin: 20px auto; }
-    .sp-mod { aspect-ratio: 1; }
-    .splash-title { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.8px; margin-bottom: 10px; }
-    .splash-sub { font-size: 14px; color: var(--muted); line-height: 1.5; }
-    .air-header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 12px 16px 6px; }
-    .search-capsule {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 36px;
-      padding: 8px 10px 8px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    .search-pill input { border: none; background: transparent; color: #FFFFFF; font-size: 14px; width: 100%; outline: none; }
+    .search-pill input::placeholder { color: rgba(255,255,255,0.55); }
+    .sq-flt-btn {
+      width: 42px; height: 42px; min-width: 42px; border-radius: 14px; border: none;
+      background: var(--c-coral); color: #141417; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
     }
-    .search-cap-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-    .search-cap-input { border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; width: 100%; outline: none; }
-    .search-cap-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .round-flt-btn {
-      width: 36px; height: 36px; min-width: 36px; border-radius: 50%; border: 1px solid var(--border-dark);
-      background: var(--surface-2); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+    .flt-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-mint); border: 2px solid var(--shell-bg); display: none; }
+    /* Основной скруглённый лист, наезжающий на шапку */
+    .main-sheet {
+      background: var(--bg); border-radius: 28px 28px 0 0; min-height: calc(100vh - 130px);
+      padding: 18px 16px 24px;
     }
-    .flt-badge { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-coral); border: 2px solid var(--surface); display: none; }
-
-    .content-wrap { padding: 10px 16px 16px; }
     .tab-screen { display: none; }
     .tab-screen.active { display: block; }
 
     .mini-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
     .mini-strip::-webkit-scrollbar { display: none; }
-    .saved-search-pill {
-      padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    .chip-pill {
+      padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
 
-    .air-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    /* Карточки (структура по референсам: иконка + капсулы + pill-кнопка + стек кружков) */
+    .u-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
       padding: 16px; margin-bottom: 12px; cursor: pointer; transition: transform 0.12s ease;
     }
-    .air-card:active { transform: scale(0.985); }
-    .air-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .mono-badge {
-      width: 38px; height: 38px; min-width: 38px; border-radius: 12px; color: #141416;
-      font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    .u-card:active { transform: scale(0.985); }
+    .u-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .u-brand-sq {
+      width: 44px; height: 44px; min-width: 44px; border-radius: 13px; color: #141417;
+      font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
     }
-    .air-card-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
-    .air-heart { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; }
-    .air-heart.active { color: var(--c-coral); }
-    .air-card-sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-    .air-card-price { font-size: 16px; font-weight: 800; color: var(--text); }
-    .air-pill-badge { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--text); }
+    .u-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.25; margin-bottom: 3px; }
+    .u-sub { font-size: 13px; color: var(--muted); }
+    .u-heart { background: none; border: none; color: var(--muted); cursor: pointer; padding: 2px; }
+    .u-heart.active { color: var(--c-coral); }
 
-    .btn-coral { width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--c-coral); color: #141416; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease; }
-    .btn-coral:active { transform: scale(0.97); }
-    .btn-coral:disabled { opacity: 0.45; }
-    .btn-dark { width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--text); color: var(--bg); font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease; }
-    .btn-dark:active { transform: scale(0.97); }
-    .btn-outline { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-dark); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-ghost { background: none; border: none; color: var(--text); text-decoration: underline; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .u-pills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .u-pill {
+      padding: 4px 10px; border-radius: 20px; background: var(--surface-2); color: var(--text);
+      font-size: 11px; font-weight: 600;
+    }
+    .u-pill.match { background: var(--c-mint); color: #141417; font-weight: 700; }
+
+    .u-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .u-pill-act {
+      padding: 9px 18px; border-radius: 24px; border: none; background: var(--text); color: var(--bg);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .u-dots-stack { display: flex; align-items: center; }
+    .u-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #141417;
+    }
+    .u-dot:not(:first-child) { margin-left: -8px; }
+    /* Кнопки и модульные секции */
+    .btn-coral { width: 100%; padding: 14px; border-radius: 16px; border: none; background: var(--c-coral); color: #141417; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-dark { width: 100%; padding: 14px; border-radius: 16px; border: none; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-outline { padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-dark); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { background: none; border: none; color: var(--text); text-decoration: underline; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .modal-full { position: fixed; inset: 0; background: var(--bg); z-index: 200; display: none; flex-direction: column; }
     .modal-full.open { display: flex; }
     .modal-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
     .circle-icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-dark); background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .modal-scroll { flex: 1; overflow-y: auto; padding: 18px 16px 110px; }
+    .modal-scroll { flex: 1; overflow-y: auto; padding: 16px 16px 110px; }
 
-    .stats-box-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 8px; margin: 14px 0; text-align: center; }
+    /* Модульные блоки-секции в фильтрах и формах (вместо сплошной простыни) */
+    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+    .form-card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .input-air, .textarea-air, .select-air { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-dark); background: var(--bg); color: var(--text); font-size: 13px; outline: none; margin-bottom: 10px; }
+    .input-air:last-child, .textarea-air:last-child, .select-air:last-child { margin-bottom: 0; }
+    .textarea-air { min-height: 76px; resize: vertical; }
+
+    .stats-box-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 8px; margin: 14px 0; text-align: center; }
     .sb3-col:not(:last-child) { border-right: 1px solid var(--border); }
-    .sb3-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .sb3-lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .sb3-val { font-size: 13px; font-weight: 700; }
 
-    .kpi-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .kpi-tile { border-radius: 16px; padding: 14px 10px; color: #141416; }
+    .kpi-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .kpi-tile { border-radius: 18px; padding: 14px 10px; color: #141417; }
     .kpi-tile-lbl { font-size: 11px; font-weight: 600; opacity: 0.75; margin-bottom: 4px; }
     .kpi-tile-val { font-size: 20px; font-weight: 800; }
 
-    .dna-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .dna-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
     .dna-row:last-child { border-bottom: none; }
     .dna-pills { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-    .dna-pill { padding: 4px 9px; border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
+    .dna-pill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
     .dna-pill.on { background: var(--text); color: var(--bg); font-weight: 700; }
 
-    .host-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); margin: 14px 0; cursor: pointer; }
-    .host-avatar { width: 44px; height: 44px; border-radius: 14px; background: var(--c-aqua); color: #141416; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
-    .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; z-index: 210; }
+    .host-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); margin: 12px 0; cursor: pointer; }
+    .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px 22px; display: flex; justify-content: space-between; align-items: center; gap: 14px; z-index: 210; }
+    .sec-divider { padding: 14px 0; border-top: 1px solid var(--border); }
 
-    .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-    .input-air, .textarea-air, .select-air { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border-dark); background: var(--surface); color: var(--text); font-size: 14px; outline: none; margin-bottom: 14px; }
-    .textarea-air { min-height: 84px; resize: vertical; }
-    .sec-divider { padding: 16px 0; border-top: 1px solid var(--border); }
-    .tags-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .air-tag { padding: 5px 11px; border-radius: 10px; background: var(--surface-2); font-size: 12px; font-weight: 600; }
-
+    /* Парящая стеклянная нижняя капсула */
     .bottom-nav {
-      position: fixed; bottom: 16px; left: 16px; right: 16px;
-      background: rgba(255, 255, 255, 0.74);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 36px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+      position: fixed; bottom: 14px; left: 20px; right: 20px;
+      background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+      border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 36px; box-shadow: 0 8px 26px rgba(0,0,0,0.12);
       display: flex; justify-content: space-around; align-items: center; padding: 8px 6px; z-index: 100;
     }
     @media (prefers-color-scheme: dark) {
-      .bottom-nav { background: rgba(28, 28, 34, 0.72); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+      .bottom-nav { background: rgba(28, 28, 34, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 8px 26px rgba(0,0,0,0.45); }
     }
-    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; width: 25%; transition: transform 0.12s ease; }
-    .nav-item:active { transform: scale(0.94); }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; width: 25%; }
     .nav-item.active { color: var(--text); }
     .nav-item.active svg { stroke: var(--c-coral); stroke-width: 2.3; }
 
-    .snackbar { position: fixed; bottom: 88px; left: 16px; right: 16px; background: #141416; color: #FFFFFF; padding: 13px 16px; border-radius: 16px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 999; opacity: 0; transform: translateY(14px); pointer-events: none; transition: all 0.25s ease; }
+    .snackbar { position: fixed; bottom: 84px; left: 16px; right: 16px; background: #141417; color: #FFF; padding: 12px 16px; border-radius: 16px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 999; opacity: 0; transform: translateY(14px); pointer-events: none; transition: all 0.25s ease; }
     .snackbar.show { opacity: 1; transform: translateY(0); }
-    @media (prefers-color-scheme: dark) { .snackbar { background: #27272E; border: 1px solid rgba(255,255,255,0.12); } }
-
-    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; }
-    svg.ico { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .empty-state { text-align: center; padding: 44px 16px; color: var(--muted); font-size: 13px; }
+    svg.ico { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
     svg.ico-sm { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
-  <div id="splashScreen" class="splash-screen">
-    <div class="splash-logo-row">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 1 10 10h-10V2zM2 12a10 10 0 0 0 10 10V12H2z"/></svg>
-      <span>ЮНИТ</span>
-    </div>
-    <div class="splash-grid">
-      <div class="sp-mod" style="background:var(--c-yellow);border-radius:50% 50% 0 50%;"></div>
-      <div class="sp-mod" style="background:var(--c-mint);border-radius:16px;transform:rotate(45deg) scale(0.76);"></div>
-      <div class="sp-mod" style="background:var(--c-aqua);border-radius:0 50% 50% 0;"></div>
-      <div class="sp-mod" style="border:6px solid var(--c-rose);border-radius:14px;"></div>
-      <div class="sp-mod" style="background:var(--c-coral);border-radius:50%;"></div>
-      <div class="sp-mod" style="background:var(--c-aqua);border-radius:0 0 50% 0;"></div>
-      <div class="sp-mod" style="background:var(--c-rose);border-radius:50% 50% 0 0;"></div>
-      <div class="sp-mod" style="width:0;height:0;border-left:36px solid transparent;border-right:36px solid transparent;border-bottom:68px solid var(--c-coral);margin:auto;"></div>
-      <div class="sp-mod" style="background:var(--c-rose);border-radius:0 50% 0 0;"></div>
-    </div>
-    <div>
-      <h1 class="splash-title" id="splashTitle">Находи свои команды и людей по ценностям</h1>
-      <p class="splash-sub" id="splashSub">Прямые работодатели, честная атмосфера команд и прозрачный найм без лишнего шума.</p>
-    </div>
-  </div>
-
-  <header class="air-header" id="mainHeader">
-    <div class="search-capsule">
-      <div class="search-cap-left">
-        <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <div style="flex:1;min-width:0;">
-          <input type="text" id="searchInput" class="search-cap-input" placeholder="Поиск вакансий">
-          <div class="search-cap-sub" id="capSubText">Любой город • Любой график • Любой доход</div>
-        </div>
+  <header class="top-shell" id="mainHeader">
+    <div class="shell-top-row">
+      <div class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="3" width="4.5" height="18" rx="2.25" fill="#FFF07C"/>
+          <rect x="6" y="10" width="5" height="4" fill="#80FF72"/>
+          <circle cx="15.5" cy="12" r="6.5" stroke="#7EE8FA" stroke-width="4.2"/>
+        </svg>
+        <span id="brandTitleText">ЮВОРК</span>
       </div>
-      <button type="button" class="round-flt-btn" id="openFltBtn">
+      <span style="font-size:11px;color:var(--shell-muted);font-weight:600;" id="capSubText">Любой город • Любой доход</span>
+    </div>
+    <div class="shell-greet" id="shellGreet">Привет! Найдём свою команду</div>
+    <div class="search-bar-row">
+      <div class="search-pill">
+        <svg class="ico-sm" style="color:rgba(255,255,255,0.65);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" placeholder="Поиск вакансий, компаний, района...">
+      </div>
+      <button type="button" class="sq-flt-btn" id="openFltBtn">
         <svg class="ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-        <span class="flt-badge" id="fltBadge"></span>
+        <span class="flt-dot" id="fltBadge"></span>
       </button>
     </div>
   </header>
 
-  <main class="content-wrap">
+  <main class="main-sheet">
     <div id="tab-search" class="tab-screen active">
-      <div class="mini-strip" id="savedSearchesBar"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:13px;color:var(--muted);" id="foundCounter">Загружаем...</span>
-        <select id="sortSelect" style="border:none;background:none;color:var(--text);font-size:13px;font-weight:600;outline:none;">
-          <option value="default">По соответствию</option>
-          <option value="new">Сначала новые</option>
-          <option value="salary">По убыванию дохода</option>
-        </select>
-      </div>
-      <div id="mainList"></div>
-      <div id="recentSection" style="display:none;margin-top:24px;">
-        <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Вы недавно смотрели</h3>
-        <div id="recentList"></div>
+      <div id="bizGateBox" style="display:none;"></div>
+      <div id="searchFeedWrap">
+        <div class="mini-strip" id="savedSearchesBar"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-size:13px;color:var(--muted);font-weight:600;" id="foundCounter">Загружаем...</span>
+          <select id="sortSelect" style="border:none;background:none;color:var(--text);font-size:13px;font-weight:700;outline:none;">
+            <option value="default">По соответствию</option>
+            <option value="new">Сначала новые</option>
+            <option value="salary">По убыванию дохода</option>
+          </select>
+        </div>
+        <div id="mainList"></div>
+        <div id="recentSection" style="display:none;margin-top:22px;">
+          <h3 style="font-size:17px;font-weight:800;margin-bottom:10px;">Вы недавно смотрели</h3>
+          <div id="recentList"></div>
+        </div>
       </div>
     </div>
-
     <div id="tab-favs" class="tab-screen">
-      <h1 style="font-size:26px;font-weight:800;margin-bottom:4px;">Избранное</h1>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">Сохраненные карточки</p>
+      <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Избранное</h1>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Сохраненные карточки</p>
       <div id="favList"></div>
     </div>
 
     <div id="tab-apps" class="tab-screen">
-      <h1 style="font-size:26px;font-weight:800;margin-bottom:4px;" id="appsHeading">Отклики</h1>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Статусы заявок и приглашения</p>
+      <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Отклики</h1>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Статусы заявок и приглашения</p>
       <div class="mini-strip" id="appFilterChips">
-        <button type="button" class="saved-search-pill" style="background:var(--text);color:var(--bg);" data-ast="all">Все</button>
-        <button type="button" class="saved-search-pill" data-ast="new">Новые</button>
-        <button type="button" class="saved-search-pill" data-ast="viewed">Просмотрено</button>
-        <button type="button" class="saved-search-pill" data-ast="invited">Приглашения</button>
+        <button type="button" class="chip-pill" style="background:var(--text);color:var(--bg);" data-ast="all">Все</button>
+        <button type="button" class="chip-pill" data-ast="new">Новые</button>
+        <button type="button" class="chip-pill" data-ast="viewed">Просмотрено</button>
+        <button type="button" class="chip-pill" data-ast="invited">Приглашения</button>
       </div>
       <div id="appsList"></div>
     </div>
 
     <div id="tab-profile" class="tab-screen">
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-        <div class="host-avatar" style="width:54px;height:54px;font-size:20px;background:var(--c-yellow);" id="profAvatar">Ю</div>
-        <div>
-          <h1 style="font-size:22px;font-weight:800;" id="profileName">Профиль</h1>
-          <div style="font-size:13px;color:var(--muted);" id="profileRoleBadge">ЮНИТ Вакансии · Соискатель</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="u-brand-sq" style="width:52px;height:52px;font-size:20px;background:var(--c-yellow);" id="profAvatar">Ю</div>
+          <div>
+            <h1 style="font-size:20px;font-weight:800;" id="profileName">Профиль</h1>
+            <div style="font-size:12px;color:var(--muted);" id="profileRoleBadge">ЮВОРК · Соискатель</div>
+          </div>
         </div>
+        <button type="button" class="btn-outline" style="padding:8px 12px;font-size:12px;" id="editAccountBtn">Настроить</button>
       </div>
       <div class="kpi-grid-3">
         <div class="kpi-tile" style="background:var(--c-mint);"><div class="kpi-tile-lbl">Активных</div><div class="kpi-tile-val" id="statActive">0</div></div>
         <div class="kpi-tile" style="background:var(--c-aqua);"><div class="kpi-tile-lbl">Просмотров</div><div class="kpi-tile-val" id="statViews">0</div></div>
         <div class="kpi-tile" style="background:var(--c-rose);"><div class="kpi-tile-lbl">Откликов</div><div class="kpi-tile-val" id="statApps">0</div></div>
       </div>
-      <div id="hrAuditBox" style="display:none;margin-bottom:18px;"></div>
-      <button type="button" class="btn-coral" style="margin-bottom:22px;" id="createNewBtn">+ Создать резюме</button>
-      <h3 style="font-size:18px;font-weight:800;margin-bottom:12px;" id="myItemsHeading">Мои резюме</h3>
+      <div id="hrAuditBox" style="display:none;margin-bottom:16px;"></div>
+      <button type="button" class="btn-coral" style="margin-bottom:20px;" id="createNewBtn">+ Создать резюме</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:17px;font-weight:800;" id="myItemsHeading">Мои резюме</h3>
+      </div>
       <div id="myItemsList"></div>
+      <div style="margin-top:26px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted);">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="text-decoration:underline;cursor:pointer;" id="openPrivacyBtn">Политика обработки данных</span>
+          <span style="text-decoration:underline;cursor:pointer;" id="openTermsBtn">Пользовательское соглашение</span>
+        </div>
+        <div>ЮВОРК · Информационная платформа поиска команд и специалистов (ФЗ-152)</div>
+      </div>
     </div>
   </main>
 
@@ -274,6 +283,43 @@
     <div class="modal-scroll" id="companyBody"></div>
   </div>
 
+  <div id="modal-legal" class="modal-full">
+    <div class="modal-nav">
+      <button type="button" class="circle-icon-btn" data-close="modal-legal"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <span style="font-size:14px;font-weight:700;" id="legalTitle">Документ</span>
+      <div style="width:34px;"></div>
+    </div>
+    <div class="modal-scroll" id="legalBody" style="font-size:13px;line-height:1.6;"></div>
+  </div>
+
+  <div id="modal-account" class="modal-full">
+    <div class="modal-nav">
+      <button type="button" class="circle-icon-btn" data-close="modal-account"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <span style="font-size:14px;font-weight:700;" id="accModalTitle">Настройка профиля</span>
+      <div style="width:34px;"></div>
+    </div>
+    <div class="modal-scroll">
+      <div class="form-card" id="accSeekerFields">
+        <div class="form-card-title">Приватность и имя в сервисе</div>
+        <label class="label">Отображаемое имя (можно указать любое имя или псевдоним)</label>
+        <input type="text" id="accDisplayNameIn" class="input-air" placeholder="Например: Алина">
+      </div>
+      <div class="form-card" id="accBizFields" style="display:none;">
+        <div class="form-card-title">Карточка компании (для доступа к базе специалистов)</div>
+        <label class="label">Название компании или бренда *</label>
+        <input type="text" id="accCompNameIn" class="input-air" placeholder="Например: Студия ЮВОРК">
+        <label class="label">Город компании</label>
+        <input type="text" id="accCompCityIn" class="input-air" placeholder="Уфа">
+        <label class="label">Telegram-ник собственника или руководителя (для честного KPI-отчета)</label>
+        <input type="text" id="accOwnerUserIn" class="input-air" placeholder="@owner_username">
+        <label class="label">О компании (визитка для кандидатов)</label>
+        <textarea id="accCompAboutIn" class="textarea-air" placeholder="Чем занимается компания, атмосфера и преимущества..."></textarea>
+      </div>
+    </div>
+    <div class="sticky-footer">
+      <button type="button" class="btn-coral" id="saveAccountBtn">Сохранить настройки</button>
+    </div>
+  </div>
   <div id="modal-filters" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-filters"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -281,83 +327,69 @@
       <button type="button" class="btn-ghost" id="resetFltBtn">Очистить</button>
     </div>
     <div class="modal-scroll">
-      <label class="label">Город</label>
-      <input type="text" id="fltCity" class="input-air" placeholder="Например: Уфа, Москва или Удаленно">
-
-      <label class="label">Сфера деятельности</label>
-      <select id="fltCategory" class="select-air">
-        <option value="all">Все сферы</option>
-        <option value="it">IT и разработка</option>
-        <option value="design">Дизайн и контент</option>
-        <option value="marketing">Маркетинг и PR</option>
-        <option value="sales">Продажи и клиенты</option>
-        <option value="horeca">Общепит и отели</option>
-        <option value="logistics">Транспорт и логистика</option>
-        <option value="finance">Финансы и бухгалтерия</option>
-        <option value="admin">Административный персонал</option>
-        <option value="retail">Розничная торговля</option>
-        <option value="edu">Образование</option>
-        <option value="med">Медицина</option>
-        <option value="build">Строительство</option>
-        <option value="prod">Производство</option>
-        <option value="hr">HR и кадры</option>
-        <option value="law">Юристы</option>
-        <option value="other">Другое</option>
-      </select>
-
-      <label class="label">Минимальный доход (₽)</label>
-      <input type="number" id="fltMinSal" class="input-air" placeholder="От 60 000">
-
-      <label style="display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;">
-        <input type="checkbox" id="fltOnlySal" style="width:18px;height:18px;">
-        <span>Только с указанием дохода</span>
-      </label>
-
-      <label class="label">ДНК и атмосфера компании</label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <select id="fltVibeScale" class="select-air" style="margin:0;"><option value="all">Любой масштаб</option><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
-        <select id="fltVibeMgmt" class="select-air" style="margin:0;"><option value="all">Любое управление</option><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Без бюрократии</option></select>
-        <select id="fltVibePace" class="select-air" style="margin:0;"><option value="all">Любой ритм</option><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
-        <select id="fltVibeAtm" class="select-air" style="margin:0;"><option value="all">Любая атмосфера</option><option value="Сдержанная и деловая">Деловая атмосфера</option><option value="Открытая и неформальная">Неформальная</option></select>
-        <select id="fltVibeDist" class="select-air" style="margin:0;"><option value="all">Любая дистанция</option><option value="Через руководителя">Через руководителя</option><option value="Прямой контакт с основателем">Прямой контакт</option></select>
-        <select id="fltVibeGoal" class="select-air" style="margin:0;"><option value="all">Любая цель</option><option value="Стабильность и баланс">Стабильность</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
+      <div class="form-card">
+        <div class="form-card-title">Локация и сфера</div>
+        <label class="label">Город или район</label>
+        <input type="text" id="fltCity" class="input-air" placeholder="Например: Уфа, Центр или Удаленно">
+        <label class="label">Сфера деятельности</label>
+        <select id="fltCategory" class="select-air">
+          <option value="all">Все сферы</option><option value="it">IT и разработка</option><option value="design">Дизайн и контент</option>
+          <option value="marketing">Маркетинг и PR</option><option value="sales">Продажи и клиенты</option><option value="horeca">Общепит и отели</option>
+          <option value="logistics">Транспорт и логистика</option><option value="finance">Финансы и бухгалтерия</option><option value="admin">Административный персонал</option>
+          <option value="retail">Розничная торговля</option><option value="edu">Образование</option><option value="med">Медицина</option>
+          <option value="build">Строительство</option><option value="prod">Производство</option><option value="hr">HR и кадры</option>
+          <option value="law">Юристы</option><option value="other">Другое</option>
+        </select>
       </div>
-      <select id="fltVibeBonus" class="select-air">
-        <option value="all">Любые бонусы под цели</option>
-        <option value="Помощь с жильём / релокацией">Помощь с жильём / релокацией</option>
-        <option value="Доход без потолка">Доход без потолка</option>
-        <option value="Обучение от лидеров">Обучение от лидеров</option>
-      </select>
 
-      <label class="label">Тип занятости</label>
-      <select id="fltEmp" class="select-air">
-        <option value="all">Любая занятость</option>
-        <option value="Полная занятость">Полная занятость</option>
-        <option value="Частичная занятость">Частичная занятость</option>
-        <option value="Проектная работа">Проектная работа</option>
-        <option value="Стажировка">Стажировка</option>
-        <option value="Вахта">Вахта</option>
-      </select>
+      <div class="form-card">
+        <div class="form-card-title">Доход</div>
+        <label class="label">Минимальный доход (₽)</label>
+        <input type="number" id="fltMinSal" class="input-air" placeholder="От 60 000">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding-top:4px;">
+          <input type="checkbox" id="fltOnlySal" style="width:16px;height:16px;">
+          <span>Только с указанием дохода</span>
+        </label>
+      </div>
 
-      <label class="label">График работы</label>
-      <select id="fltSched" class="select-air">
-        <option value="all">Любой график</option>
-        <option value="Удаленно">Удаленно</option>
-        <option value="Полный день (5/2)">Полный день (5/2)</option>
-        <option value="Сменный (2/2)">Сменный (2/2)</option>
-        <option value="Гибкий график">Гибкий график</option>
-      </select>
+      <div class="form-card">
+        <div class="form-card-title">ДНК и атмосфера компании</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <select id="fltVibeScale" class="select-air" style="margin:0;"><option value="all">Любой масштаб</option><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
+          <select id="fltVibeMgmt" class="select-air" style="margin:0;"><option value="all">Управление</option><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Без бюрократии</option></select>
+          <select id="fltVibePace" class="select-air" style="margin:0;"><option value="all">Любой ритм</option><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
+          <select id="fltVibeAtm" class="select-air" style="margin:0;"><option value="all">Атмосфера</option><option value="Сдержанная и деловая">Деловая</option><option value="Открытая и неформальная">Неформальная</option></select>
+          <select id="fltVibeDist" class="select-air" style="margin:0;"><option value="all">Дистанция</option><option value="Через руководителя">Через рук-ля</option><option value="Прямой контакт с основателем">Прямой контакт</option></select>
+          <select id="fltVibeGoal" class="select-air" style="margin:0;"><option value="all">Цель</option><option value="Стабильность и баланс">Стабильность</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
+        </div>
+        <select id="fltVibeBonus" class="select-air">
+          <option value="all">Любые бонусы под цели</option>
+          <option value="Помощь с жильём / релокацией">Помощь с жильём / релокацией</option>
+          <option value="Доход без потолка">Доход без потолка</option>
+          <option value="Обучение от лидеров">Обучение от лидеров</option>
+        </select>
+      </div>
 
-      <label class="label">Опыт работы</label>
-      <select id="fltExp" class="select-air">
-        <option value="all">Не имеет значения</option>
-        <option value="Нет опыта">Нет опыта</option>
-        <option value="От 1 года">От 1 года</option>
-        <option value="От 3 лет">От 3 лет</option>
-        <option value="Более 6 лет">Более 6 лет</option>
-      </select>
+      <div class="form-card">
+        <div class="form-card-title">Формат и опыт</div>
+        <label class="label">Тип занятости</label>
+        <select id="fltEmp" class="select-air">
+          <option value="all">Любая занятость</option><option value="Полная занятость">Полная занятость</option><option value="Частичная занятость">Частичная занятость</option>
+          <option value="Проектная работа">Проектная работа</option><option value="Стажировка">Стажировка</option><option value="Вахта">Вахта</option>
+        </select>
+        <label class="label">График работы</label>
+        <select id="fltSched" class="select-air">
+          <option value="all">Любой график</option><option value="Удаленно">Удаленно</option><option value="Полный день (5/2)">Полный день (5/2)</option>
+          <option value="Сменный (2/2)">Сменный (2/2)</option><option value="Гибкий график">Гибкий график</option>
+        </select>
+        <label class="label">Опыт работы</label>
+        <select id="fltExp" class="select-air">
+          <option value="all">Не имеет значения</option><option value="Нет опыта">Нет опыта</option><option value="От 1 года">От 1 года</option>
+          <option value="От 3 лет">От 3 лет</option><option value="Более 6 лет">Более 6 лет</option>
+        </select>
+      </div>
 
-      <button type="button" class="btn-outline" style="width:100%;margin-top:6px;" id="saveSearchBtn">Сохранить как автопоиск</button>
+      <button type="button" class="btn-outline" style="width:100%;" id="saveSearchBtn">Сохранить как автопоиск</button>
     </div>
     <div class="sticky-footer">
       <button type="button" class="btn-dark" id="applyFltBtn">Показать результаты</button>
@@ -370,15 +402,19 @@
       <div style="width:34px;"></div>
     </div>
     <div class="modal-scroll">
-      <div id="applyJobTitle" style="font-size:18px;font-weight:700;margin-bottom:16px;"></div>
-      <label class="label">Выберите резюме для отправки</label>
-      <select id="applyResumeSelect" class="select-air"></select>
-      <div id="screeningBox" style="display:none;padding:14px;border-radius:14px;background:var(--surface-2);margin-bottom:14px;">
-        <label class="label" id="screeningQText"></label>
-        <input type="text" id="screeningAInput" class="input-air" style="margin-bottom:0;" placeholder="Ваш ответ работодателю...">
+      <div id="applyJobTitle" style="font-size:18px;font-weight:800;margin-bottom:14px;"></div>
+      <div class="form-card">
+        <label class="label">Выберите резюме для отправки</label>
+        <select id="applyResumeSelect" class="select-air"></select>
+        <div id="screeningBox" style="display:none;padding:12px;border-radius:12px;background:var(--surface-2);margin-top:8px;">
+          <label class="label" id="screeningQText"></label>
+          <input type="text" id="screeningAInput" class="input-air" placeholder="Ваш ответ работодателю...">
+        </div>
       </div>
-      <label class="label">Сопроводительное письмо</label>
-      <textarea id="applyCoverIn" class="textarea-air" placeholder="Расскажите, чем вы можете быть полезны..."></textarea>
+      <div class="form-card">
+        <label class="label">Сопроводительное письмо</label>
+        <textarea id="applyCoverIn" class="textarea-air" placeholder="Расскажите, чем вы можете быть полезны..."></textarea>
+      </div>
     </div>
     <div class="sticky-footer">
       <button type="button" class="btn-coral" id="confirmApplyBtn">Отправить отклик</button>
@@ -393,62 +429,64 @@
     </div>
     <div class="modal-scroll">
       <input type="hidden" id="editJobId">
-      <label class="label">Должность *</label><input type="text" id="jobTitleIn" class="input-air" placeholder="Например: Дизайнер интерфейсов">
-      <label class="label">Доход (₽)</label><input type="text" id="jobSalaryIn" class="input-air" placeholder="Например: 90 000 ₽ на руки">
-      <label class="label">Название компании *</label><input type="text" id="jobCompanyIn" class="input-air" placeholder="Например: Студия ЮНИТ">
-      <label class="label">О компании (для визитки работодателя)</label><textarea id="jobCompAboutIn" class="textarea-air" placeholder="Чем занимается компания, сколько человек в команде..."></textarea>
-
-      <label class="label">ДНК и атмосфера компании (6 осей)</label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <select id="jVibeScale" class="select-air" style="margin:0;"><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
-        <select id="jVibeMgmt" class="select-air" style="margin:0;"><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Свобода без бюрократии</option></select>
-        <select id="jVibePace" class="select-air" style="margin:0;"><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
-        <select id="jVibeAtm" class="select-air" style="margin:0;"><option value="Сдержанная и деловая">Сдержанная и деловая</option><option value="Открытая и неформальная">Открытая и неформальная</option></select>
-        <select id="jVibeDist" class="select-air" style="margin:0;"><option value="Через руководителя">Через руководителя</option><option value="Прямой контакт с основателем">Прямой контакт с основателем</option></select>
-        <select id="jVibeGoal" class="select-air" style="margin:0;"><option value="Стабильность и баланс">Стабильность и баланс</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:13px;">
-        <label><input type="checkbox" class="j-bonus" value="Помощь с жильём / релокацией"> Помощь с жильём / релокацией</label>
-        <label><input type="checkbox" class="j-bonus" value="Доход без потолка"> Доход без потолка</label>
-        <label><input type="checkbox" class="j-bonus" value="Обучение от лидеров"> Обучение от лидеров</label>
+      <div class="form-card">
+        <div class="form-card-title">Основное и локация</div>
+        <label class="label">Должность *</label><input type="text" id="jobTitleIn" class="input-air" placeholder="Например: Дизайнер интерфейсов">
+        <label class="label">Доход (₽)</label><input type="text" id="jobSalaryIn" class="input-air" placeholder="Например: 90 000 ₽ на руки">
+        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:10px;">
+          <div><label class="label">Город</label><input type="text" id="jobCityIn" class="input-air" placeholder="Уфа или Удаленно"></div>
+          <div><label class="label">Адрес или район</label><input type="text" id="jobAddrIn" class="input-air" placeholder="Проспект Октября, 44"></div>
+        </div>
+        <label class="label">Сфера</label>
+        <select id="jobCatIn" class="select-air">
+          <option value="it">IT и разработка</option><option value="design">Дизайн и контент</option><option value="marketing">Маркетинг и PR</option>
+          <option value="sales">Продажи и клиенты</option><option value="horeca">Общепит и отели</option><option value="logistics">Транспорт и логистика</option>
+          <option value="finance">Финансы</option><option value="admin">Офис и администрация</option><option value="retail">Торговля</option>
+          <option value="edu">Образование</option><option value="med">Медицина</option><option value="build">Строительство</option>
+          <option value="prod">Производство</option><option value="hr">HR и кадры</option><option value="law">Юристы</option><option value="other">Другое</option>
+        </select>
       </div>
 
-      <label class="label">Город</label><input type="text" id="jobCityIn" class="input-air" placeholder="Уфа или Удаленно">
-      <label class="label">Сфера</label>
-      <select id="jobCatIn" class="select-air">
-        <option value="it">IT и разработка</option><option value="design">Дизайн и контент</option><option value="marketing">Маркетинг и PR</option>
-        <option value="sales">Продажи и клиенты</option><option value="horeca">Общепит и отели</option><option value="logistics">Транспорт и логистика</option>
-        <option value="finance">Финансы</option><option value="admin">Офис и администрация</option><option value="retail">Торговля</option>
-        <option value="edu">Образование</option><option value="med">Медицина</option><option value="build">Строительство</option>
-        <option value="prod">Производство</option><option value="hr">HR и кадры</option><option value="law">Юристы</option><option value="other">Другое</option>
-      </select>
-      <label class="label">Занятость</label>
-      <select id="jobEmpIn" class="select-air">
-        <option value="Полная занятость">Полная занятость</option><option value="Частичная занятость">Частичная занятость</option>
-        <option value="Проектная работа">Проектная работа</option><option value="Стажировка">Стажировка</option><option value="Вахта">Вахта</option>
-      </select>
-      <label class="label">График</label>
-      <select id="jobSchedIn" class="select-air">
-        <option value="Удаленно">Удаленно</option><option value="Полный день (5/2)">Полный день (5/2)</option>
-        <option value="Сменный (2/2)">Сменный (2/2)</option><option value="Гибкий график">Гибкий график</option>
-      </select>
-      <label class="label">Требуемый опыт</label>
-      <select id="jobExpIn" class="select-air">
-        <option value="Нет опыта">Нет опыта</option><option value="От 1 года">От 1 года</option>
-        <option value="От 3 лет">От 3 лет</option><option value="Более 6 лет">Более 6 лет</option>
-      </select>
-      <label class="label">Ключевые навыки (через запятую)</label><input type="text" id="jobSkillsIn" class="input-air" placeholder="Figma, UI/UX, Типографика">
-      <label class="label">Обязанности</label><textarea id="jobDescIn" class="textarea-air"></textarea>
-      <label class="label">Требования</label><textarea id="jobReqIn" class="textarea-air"></textarea>
-      <label class="label">Условия</label><textarea id="jobCondIn" class="textarea-air"></textarea>
-      <label class="label">Вопрос кандидату при отклике (необязательно)</label><input type="text" id="jobScreenQIn" class="input-air" placeholder="Например: Есть ли у вас портфолио или свой ноутбук?">
-      <label class="label">Ваш ник в Telegram *</label><input type="text" id="jobUserIn" class="input-air" placeholder="username">
+      <div class="form-card">
+        <div class="form-card-title">Компания и 6 осей ДНК</div>
+        <label class="label">Название компании *</label><input type="text" id="jobCompanyIn" class="input-air" placeholder="Например: Студия ЮВОРК">
+        <label class="label">О компании</label><textarea id="jobCompAboutIn" class="textarea-air" placeholder="Чем занимается компания, атмосфера..."></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+          <select id="jVibeScale" class="select-air" style="margin:0;"><option value="Локальный бизнес">Локальный бизнес</option><option value="Стартап">Стартап</option><option value="Премиум-бренд">Премиум-бренд</option></select>
+          <select id="jVibeMgmt" class="select-air" style="margin:0;"><option value="По регламенту">По регламенту</option><option value="Свобода без бюрократии">Без бюрократии</option></select>
+          <select id="jVibePace" class="select-air" style="margin:0;"><option value="Спокойный темп">Спокойный темп</option><option value="Высокий драйв">Высокий драйв</option></select>
+          <select id="jVibeAtm" class="select-air" style="margin:0;"><option value="Сдержанная и деловая">Деловая</option><option value="Открытая и неформальная">Неформальная</option></select>
+          <select id="jVibeDist" class="select-air" style="margin:0;"><option value="Через руководителя">Через рук-ля</option><option value="Прямой контакт с основателем">Прямой контакт</option></select>
+          <select id="jVibeGoal" class="select-air" style="margin:0;"><option value="Стабильность и баланс">Стабильность</option><option value="Карьерный взлёт">Карьерный взлёт</option></select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">
+          <label><input type="checkbox" class="j-bonus" value="Помощь с жильём / релокацией"> Помощь с жильём</label>
+          <label><input type="checkbox" class="j-bonus" value="Доход без потолка"> Доход без потолка</label>
+          <label><input type="checkbox" class="j-bonus" value="Обучение от лидеров"> Обучение</label>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title">Условия и описание</div>
+        <label class="label">Занятость</label>
+        <select id="jobEmpIn" class="select-air"><option value="Полная занятость">Полная занятость</option><option value="Частичная занятость">Частичная занятость</option><option value="Проектная работа">Проектная работа</option><option value="Стажировка">Стажировка</option><option value="Вахта">Вахта</option></select>
+        <label class="label">График</label>
+        <select id="jobSchedIn" class="select-air"><option value="Удаленно">Удаленно</option><option value="Полный день (5/2)">Полный день (5/2)</option><option value="Сменный (2/2)">Сменный (2/2)</option><option value="Гибкий график">Гибкий график</option></select>
+        <label class="label">Требуемый опыт</label>
+        <select id="jobExpIn" class="select-air"><option value="Нет опыта">Нет опыта</option><option value="От 1 года">От 1 года</option><option value="От 3 лет">От 3 лет</option><option value="Более 6 лет">Более 6 лет</option></select>
+        <label class="label">Ключевые навыки (через запятую)</label><input type="text" id="jobSkillsIn" class="input-air" placeholder="Figma, UI/UX, Типографика">
+        <label class="label">Обязанности</label><textarea id="jobDescIn" class="textarea-air"></textarea>
+        <label class="label">Требования</label><textarea id="jobReqIn" class="textarea-air"></textarea>
+        <label class="label">Условия</label><textarea id="jobCondIn" class="textarea-air"></textarea>
+        <label class="label">Вопрос кандидату при отклике</label><input type="text" id="jobScreenQIn" class="input-air" placeholder="Необязательно">
+        <label class="label">Ваш ник в Telegram *</label><input type="text" id="jobUserIn" class="input-air" placeholder="username">
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.4;padding:0 4px;">Публикуя вакансию, вы принимаете Пользовательское соглашение и Политику обработки данных ЮВОРК.</div>
     </div>
     <div class="sticky-footer">
       <button type="button" class="btn-coral" id="submitJobBtn">Опубликовать вакансию</button>
     </div>
   </div>
-
   <div id="modal-post-res" class="modal-full">
     <div class="modal-nav">
       <button type="button" class="circle-icon-btn" data-close="modal-post-res"><svg class="ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -457,27 +495,34 @@
     </div>
     <div class="modal-scroll">
       <input type="hidden" id="editResId">
-      <label class="label">Имя и фамилия *</label><input type="text" id="resNameIn" class="input-air">
-      <label class="label">Желаемая должность *</label><input type="text" id="resTitleIn" class="input-air" placeholder="Например: Менеджер проектов">
-      <label class="label">Ожидаемый доход (₽)</label><input type="text" id="resSalaryIn" class="input-air" placeholder="85 000 ₽">
-      <label class="label">Город и возраст</label>
-      <div style="display:flex;gap:10px;">
-        <input type="text" id="resCityIn" class="input-air" placeholder="Город (Уфа)">
-        <input type="number" id="resAgeIn" class="input-air" style="width:110px;" placeholder="Возраст">
+      <div class="form-card">
+        <div class="form-card-title">Основная информация</div>
+        <label class="label">Имя или псевдоним *</label><input type="text" id="resNameIn" class="input-air" placeholder="Укажите имя, которое увидят работодатели">
+        <label class="label">Желаемая должность *</label><input type="text" id="resTitleIn" class="input-air" placeholder="Например: Менеджер проектов">
+        <label class="label">Ожидаемый доход (₽)</label><input type="text" id="resSalaryIn" class="input-air" placeholder="85 000 ₽">
+        <div style="display:grid;grid-template-columns:1fr 100px;gap:8px;">
+          <div><label class="label">Город</label><input type="text" id="resCityIn" class="input-air" placeholder="Уфа"></div>
+          <div><label class="label">Возраст</label><input type="number" id="resAgeIn" class="input-air" placeholder="25"></div>
+        </div>
+        <label class="label">Сфера</label>
+        <select id="resCatIn" class="select-air">
+          <option value="it">IT и разработка</option><option value="design">Дизайн и контент</option><option value="marketing">Маркетинг и PR</option>
+          <option value="sales">Продажи и клиенты</option><option value="horeca">Общепит и отели</option><option value="logistics">Транспорт и логистика</option>
+          <option value="finance">Финансы</option><option value="admin">Офис и администрация</option><option value="other">Другое</option>
+        </select>
       </div>
-      <label class="label">Сфера</label>
-      <select id="resCatIn" class="select-air">
-        <option value="it">IT и разработка</option><option value="design">Дизайн и контент</option><option value="marketing">Маркетинг и PR</option>
-        <option value="sales">Продажи и клиенты</option><option value="horeca">Общепит и отели</option><option value="logistics">Транспорт и логистика</option>
-        <option value="finance">Финансы</option><option value="admin">Офис и администрация</option><option value="other">Другое</option>
-      </select>
-      <label class="label">Образование</label><input type="text" id="resEduIn" class="input-air" placeholder="Вуз, колледж или курсы">
-      <label class="label">Места работы (конструктор опыта)</label>
-      <div id="workHistoryBuilder"></div>
-      <button type="button" class="btn-outline" style="width:100%;margin-bottom:14px;" id="addWorkPlaceBtn">+ Добавить место работы</button>
-      <label class="label">Ключевые навыки (через запятую)</label><input type="text" id="resSkillsIn" class="input-air" placeholder="Переговоры, Notion, Figma">
-      <label class="label">О себе</label><textarea id="resAboutIn" class="textarea-air"></textarea>
-      <label class="label">Ваш ник в Telegram *</label><input type="text" id="resUserIn" class="input-air">
+
+      <div class="form-card">
+        <div class="form-card-title">Опыт и навыки</div>
+        <label class="label">Образование</label><input type="text" id="resEduIn" class="input-air" placeholder="Вуз, колледж или курсы">
+        <label class="label">Места работы</label>
+        <div id="workHistoryBuilder"></div>
+        <button type="button" class="btn-outline" style="width:100%;margin-bottom:10px;" id="addWorkPlaceBtn">+ Добавить место работы</button>
+        <label class="label">Ключевые навыки (через запятую)</label><input type="text" id="resSkillsIn" class="input-air" placeholder="Переговоры, Notion, Figma">
+        <label class="label">О себе</label><textarea id="resAboutIn" class="textarea-air"></textarea>
+        <label class="label">Ваш ник в Telegram *</label><input type="text" id="resUserIn" class="input-air" placeholder="username">
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.4;padding:0 4px;">Сохраняя резюме, вы даёте согласие на обработку персональных данных согласно ФЗ-152.</div>
     </div>
     <div class="sticky-footer">
       <button type="button" class="btn-coral" id="submitResBtn">Сохранить резюме</button>
@@ -489,34 +534,31 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwcGZ4aGRtYXhzemd4a21kdXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc5MTIsImV4cCI6MjExMTg1MzkxMn0.WCjfmXLH8AXfH8Syg3ZqT8d97rb9kxjWKgMdzVTKiNs';
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
-    let user = { id: 'guest', name: 'Гость', username: '' };
+    let user = { id: 'guest', username: '' };
     if (tg) {
       tg.ready(); tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor(tg.colorScheme === 'dark' ? '#0E0E11' : '#FAFAFA');
+      if (tg.setHeaderColor) tg.setHeaderColor('#141417');
       if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const u = tg.initDataUnsafe.user;
-        user = { id: String(u.id), name: u.first_name + (u.last_name ? ' ' + u.last_name : ''), username: u.username || '' };
+        user = { id: String(u.id), username: u.username || '' };
       }
     }
 
     const urlParams = new URLSearchParams(window.location.search);
     const role = (urlParams.get('app') === 'business') ? 'employer' : 'seeker';
-    document.title = (role === 'employer') ? 'ЮНИТ Бизнес' : 'ЮНИТ Вакансии';
+    document.title = (role === 'employer') ? 'ЮВОРК Бизнес' : 'ЮВОРК';
 
-    if (role === 'employer') {
-      document.getElementById('splashTitle').innerText = 'Сильные команды начинаются с точного совпадения';
-      document.getElementById('splashSub').innerText = 'Аналитика найма, контроль KPI и подбор специалистов по ценностям компании.';
+    let accProfile = JSON.parse(localStorage.getItem('uwork_acc_' + role + '_' + user.id) || 'null');
+    function getDisplayName() {
+      if (role === 'employer') return (accProfile && accProfile.companyName) ? accProfile.companyName : 'Работодатель';
+      if (accProfile && accProfile.displayName) return accProfile.displayName;
+      const myR = resumes.find(r => r.author_id === user.id && r.status !== 'archived');
+      return myR ? myR.name : 'Участник ЮВОРК';
     }
-
-    document.getElementById('profileName').innerText = user.name;
-    document.getElementById('profAvatar').innerText = (user.name[0] || 'Ю').toUpperCase();
-    document.getElementById('resNameIn').value = user.name;
-    if (user.username) { document.getElementById('jobUserIn').value = user.username; document.getElementById('resUserIn').value = user.username; }
-
     let jobs = [], resumes = [], apps = [];
-    let favs = JSON.parse(localStorage.getItem('unit_favs') || '[]');
-    let recentIds = JSON.parse(localStorage.getItem('unit_recent') || '[]');
-    let savedSearches = JSON.parse(localStorage.getItem('unit_searches') || '[]');
+    let favs = JSON.parse(localStorage.getItem('uwork_favs') || '[]');
+    let recentIds = JSON.parse(localStorage.getItem('uwork_recent') || '[]');
+    let savedSearches = JSON.parse(localStorage.getItem('uwork_searches') || '[]');
     let sortMode = 'default', query = '', appFilter = 'all';
     let flt = { cat: 'all', scale: 'all', mgmt: 'all', pace: 'all', atm: 'all', dist: 'all', goal: 'all', bonus: 'all', city: '', minSal: 0, onlySal: false, emp: 'all', sched: 'all', exp: 'all' };
 
@@ -543,23 +585,110 @@
       sbTimer = setTimeout(() => sb.classList.remove('show'), 2600);
     }
 
+    function openM(id) { haptic('light'); document.getElementById(id).classList.add('open'); }
+    function closeM(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
+    document.getElementById('openFltBtn').onclick = () => openM('modal-filters');
+
+    document.getElementById('openPrivacyBtn').onclick = () => {
+      document.getElementById('legalTitle').innerText = 'Политика обработки данных';
+      document.getElementById('legalBody').innerHTML = '<div class="form-card"><p><b>1. Общие положения.</b> Настоящая Политика регулирует обработку данных пользователей платформы ЮВОРК в соответствии с ФЗ-152 «О персональных данных».</p><br><p><b>2. Состав данных.</b> Мы обрабатываем только те сведения, которые пользователь указывает добровольно в анкете или карточке компании: отображаемое имя/псевдоним, город, опыт работы, навыки и контактный ник в Telegram.</p><br><p><b>3. Удаление данных.</b> Пользователь вправе в любой момент удалить своё резюме или вакансию во вкладке «Профиль».</p></div>';
+      openM('modal-legal');
+    };
+    document.getElementById('openTermsBtn').onclick = () => {
+      document.getElementById('legalTitle').innerText = 'Пользовательское соглашение';
+      document.getElementById('legalBody').innerHTML = '<div class="form-card"><p><b>1. Предмет соглашения.</b> Платформа ЮВОРК предоставляет информационный сервис для размещения вакансий, резюме и прямой связи между соискателями и работодателями.</p><br><p><b>2. Ответственность.</b> ЮВОРК является информационным посредником и не выступает стороной трудовых договоров. Запрещено размещение дискриминационных объявлений и спама.</p></div>';
+      openM('modal-legal');
+    };
+
+    function openAccountModal() {
+      document.getElementById('accSeekerFields').style.display = (role === 'seeker') ? 'block' : 'none';
+      document.getElementById('accBizFields').style.display = (role === 'employer') ? 'block' : 'none';
+      if (role === 'seeker') {
+        document.getElementById('accDisplayNameIn').value = (accProfile && accProfile.displayName) ? accProfile.displayName : '';
+      } else {
+        document.getElementById('accCompNameIn').value = (accProfile && accProfile.companyName) ? accProfile.companyName : '';
+        document.getElementById('accCompCityIn').value = (accProfile && accProfile.city) ? accProfile.city : '';
+        document.getElementById('accOwnerUserIn').value = (accProfile && accProfile.ownerUser) ? accProfile.ownerUser : '';
+        document.getElementById('accCompAboutIn').value = (accProfile && accProfile.about) ? accProfile.about : '';
+      }
+      openM('modal-account');
+    }
+    document.getElementById('editAccountBtn').onclick = openAccountModal;
+
+    document.getElementById('saveAccountBtn').onclick = () => {
+      if (role === 'seeker') {
+        const dn = document.getElementById('accDisplayNameIn').value.trim();
+        accProfile = { displayName: dn };
+      } else {
+        const cn = document.getElementById('accCompNameIn').value.trim();
+        if (!cn) return msgBox('Укажите название компании', true);
+        accProfile = {
+          companyName: cn,
+          city: document.getElementById('accCompCityIn').value.trim(),
+          ownerUser: document.getElementById('accOwnerUserIn').value.trim().replace('@', ''),
+          about: document.getElementById('accCompAboutIn').value.trim()
+        };
+      }
+      localStorage.setItem('uwork_acc_' + role + '_' + user.id, JSON.stringify(accProfile));
+      closeM('modal-account'); syncRoleUI(); renderAll(); msgBox('Профиль сохранен');
+    };
+
+    function calcMatchScore(job, res) {
+      if (!job || !res) return 0;
+      let score = 0;
+      if (job.category && res.category && job.category === res.category) score += 35;
+      const jCity = (job.city || '').toLowerCase();
+      const rCity = (res.city || '').toLowerCase();
+      if (jCity.includes('удален') || (jCity && rCity && jCity.includes(rCity.split(' ')[0]))) score += 25;
+      const jWords = ((job.title || '') + ' ' + (job.skills || '')).toLowerCase().split(/[\s,.;]+/).filter(w => w.length > 2);
+      const rWords = ((res.title || '') + ' ' + (res.skills || '') + ' ' + (res.about || '')).toLowerCase().split(/[\s,.;]+/).filter(w => w.length > 2);
+      if (jWords.length && rWords.length) {
+        const hits = jWords.filter(w => rWords.some(rw => rw.startsWith(w.slice(0, 4)) || w.startsWith(rw.slice(0, 4)))).length;
+        score += Math.min(25, Math.round((hits / jWords.length) * 35));
+      }
+      const jSal = parseInt((job.salary || '').replace(/\D/g, '')) || 0;
+      const rSal = parseInt((res.salary || '').replace(/\D/g, '')) || 0;
+      if (!rSal || jSal >= rSal * 0.85) score += 15;
+      return Math.min(99, Math.max(15, score));
+    }
     function parseVibe(v) {
       if (!v) return null;
       try { const obj = JSON.parse(v); if (obj && typeof obj === 'object') return obj; } catch(e) {}
       return { legacy: v };
     }
-    function openM(id) { haptic('light'); document.getElementById(id).classList.add('open'); }
-    function closeM(id) { document.getElementById(id).classList.remove('open'); }
-
-    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
-    document.getElementById('openFltBtn').onclick = () => openM('modal-filters');
 
     function syncRoleUI() {
       const s = role === 'seeker';
-      document.getElementById('searchInput').placeholder = s ? 'Поиск вакансий' : 'Поиск специалистов';
-      document.getElementById('profileRoleBadge').innerText = s ? 'ЮНИТ Вакансии · Соискатель' : 'ЮНИТ Бизнес · Работодатель';
+      const dName = getDisplayName();
+      document.getElementById('brandTitleText').innerText = s ? 'ЮВОРК' : 'ЮВОРК Бизнес';
+      document.getElementById('shellGreet').innerText = s
+        ? (dName !== 'Участник ЮВОРК' ? 'Привет, ' + dName : 'Найдём команду по ценностям')
+        : (accProfile && accProfile.companyName ? accProfile.companyName : 'Кабинет работодателя');
+      document.getElementById('searchInput').placeholder = s ? 'Поиск вакансий, компаний, района...' : 'Поиск специалистов по навыкам и городу...';
+      document.getElementById('profileName').innerText = dName;
+      document.getElementById('profAvatar').innerText = (dName[0] || 'Ю').toUpperCase();
+      document.getElementById('profileRoleBadge').innerText = s ? 'ЮВОРК · Соискатель' : 'ЮВОРК Бизнес · Работодатель';
       document.getElementById('createNewBtn').innerText = s ? '+ Создать резюме' : '+ Разместить вакансию';
       document.getElementById('myItemsHeading').innerText = s ? 'Мои резюме' : 'Мои вакансии';
+
+      const gate = document.getElementById('bizGateBox');
+      const feed = document.getElementById('searchFeedWrap');
+      const hasBizAcc = !s && ((accProfile && accProfile.companyName) || jobs.some(j => j.author_id === user.id));
+      if (!s && !hasBizAcc) {
+        gate.style.display = 'block';
+        feed.style.display = 'none';
+        gate.innerHTML =
+          '<div class="form-card" style="text-align:center;padding:28px 18px;margin-top:10px;">' +
+            '<div class="u-brand-sq" style="margin:0 auto 14px;background:var(--c-aqua);">Ю</div>' +
+            '<h2 style="font-size:19px;font-weight:800;margin-bottom:8px;">Доступ к базе специалистов</h2>' +
+            '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px;">Чтобы просматривать резюме кандидатов на ЮВОРК Бизнес, заполните карточку вашей компании. Публиковать вакансию сразу необязательно.</p>' +
+            '<button type="button" class="btn-coral" onclick="openAccountModal()">Зарегистрировать компанию</button>' +
+          '</div>';
+      } else {
+        gate.style.display = 'none';
+        feed.style.display = 'block';
+      }
     }
 
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -581,27 +710,19 @@
     function updateCapSub() {
       const parts = [];
       parts.push(flt.city ? flt.city : 'Любой город');
-      parts.push(flt.sched !== 'all' ? flt.sched : 'Любой график');
       parts.push(flt.minSal > 0 ? 'от ' + flt.minSal + ' ₽' : 'Любой доход');
       document.getElementById('capSubText').innerText = parts.join(' • ');
     }
 
     document.getElementById('applyFltBtn').onclick = () => {
       flt = {
-        cat: document.getElementById('fltCategory').value,
-        scale: document.getElementById('fltVibeScale').value,
-        mgmt: document.getElementById('fltVibeMgmt').value,
-        pace: document.getElementById('fltVibePace').value,
-        atm: document.getElementById('fltVibeAtm').value,
-        dist: document.getElementById('fltVibeDist').value,
-        goal: document.getElementById('fltVibeGoal').value,
-        bonus: document.getElementById('fltVibeBonus').value,
-        city: document.getElementById('fltCity').value.trim(),
-        minSal: parseInt(document.getElementById('fltMinSal').value) || 0,
-        onlySal: document.getElementById('fltOnlySal').checked,
-        emp: document.getElementById('fltEmp').value,
-        sched: document.getElementById('fltSched').value,
-        exp: document.getElementById('fltExp').value
+        cat: document.getElementById('fltCategory').value, scale: document.getElementById('fltVibeScale').value,
+        mgmt: document.getElementById('fltVibeMgmt').value, pace: document.getElementById('fltVibePace').value,
+        atm: document.getElementById('fltVibeAtm').value, dist: document.getElementById('fltVibeDist').value,
+        goal: document.getElementById('fltVibeGoal').value, bonus: document.getElementById('fltVibeBonus').value,
+        city: document.getElementById('fltCity').value.trim(), minSal: parseInt(document.getElementById('fltMinSal').value) || 0,
+        onlySal: document.getElementById('fltOnlySal').checked, emp: document.getElementById('fltEmp').value,
+        sched: document.getElementById('fltSched').value, exp: document.getElementById('fltExp').value
       };
       const hasFlt = flt.cat !== 'all' || flt.scale !== 'all' || flt.mgmt !== 'all' || flt.pace !== 'all' || flt.atm !== 'all' || flt.dist !== 'all' || flt.goal !== 'all' || flt.bonus !== 'all' || flt.city || flt.minSal > 0 || flt.onlySal || flt.emp !== 'all' || flt.sched !== 'all' || flt.exp !== 'all';
       document.getElementById('fltBadge').style.display = hasFlt ? 'block' : 'none';
@@ -619,27 +740,19 @@
       const title = (catNames[flt.cat] || 'Все сферы') + (flt.city ? ', ' + flt.city : '') + (flt.minSal ? ' от ' + flt.minSal + '₽' : '');
       savedSearches.unshift({ title, flt: { ...flt } });
       if (savedSearches.length > 5) savedSearches.pop();
-      localStorage.setItem('unit_searches', JSON.stringify(savedSearches));
-      renderSavedSearches(); msgBox('Автопоиск сохранен на главном экране');
+      localStorage.setItem('uwork_searches', JSON.stringify(savedSearches));
+      renderSavedSearches(); msgBox('Автопоиск сохранен');
     };
 
     function renderSavedSearches() {
       const bar = document.getElementById('savedSearchesBar');
       if (!savedSearches.length) { bar.innerHTML = ''; return; }
       bar.innerHTML = savedSearches.map((s, idx) =>
-        '<div class="saved-search-pill" onclick="applySavedSearch(' + idx + ')"><span>' + s.title + '</span><span onclick="delSavedSearch(event,' + idx + ')" style="opacity:0.5;padding-left:4px;">✕</span></div>'
+        '<div class="chip-pill" onclick="applySavedSearch(' + idx + ')"><span>' + s.title + '</span><span onclick="delSavedSearch(event,' + idx + ')" style="opacity:0.5;padding-left:4px;">✕</span></div>'
       ).join('');
     }
-
-    window.applySavedSearch = idx => {
-      flt = { ...savedSearches[idx].flt };
-      document.getElementById('fltCategory').value = flt.cat;
-      document.getElementById('fltVibeScale').value = flt.scale || 'all';
-      document.getElementById('fltCity').value = flt.city;
-      document.getElementById('fltMinSal').value = flt.minSal || '';
-      updateCapSub(); renderMain();
-    };
-    window.delSavedSearch = (e, idx) => { e.stopPropagation(); savedSearches.splice(idx, 1); localStorage.setItem('unit_searches', JSON.stringify(savedSearches)); renderSavedSearches(); };
+    window.applySavedSearch = idx => { flt = { ...savedSearches[idx].flt }; updateCapSub(); renderMain(); };
+    window.delSavedSearch = (e, idx) => { e.stopPropagation(); savedSearches.splice(idx, 1); localStorage.setItem('uwork_searches', JSON.stringify(savedSearches)); renderSavedSearches(); };
 
     async function fetchAll() {
       const h = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
@@ -650,14 +763,9 @@
           fetch(SUPABASE_URL + '/rest/v1/applications?select=*&order=created_at.desc', { headers: h })
         ]);
         jobs = (await rJ.json()) || []; resumes = (await rR.json()) || []; apps = (await rA.json()) || [];
-        renderAll();
+        syncRoleUI(); renderAll();
       } catch (e) {
         document.getElementById('mainList').innerHTML = '<div class="empty-state">Ошибка загрузки данных</div>';
-      } finally {
-        setTimeout(() => {
-          const sp = document.getElementById('splashScreen');
-          if (sp) sp.classList.add('hide');
-        }, 900);
       }
     }
     function renderAll() { renderSavedSearches(); renderMain(); renderRecent(); renderFavs(); renderApps(); renderProf(); }
@@ -665,50 +773,69 @@
     function heartSVG(active) {
       return '<svg class="ico" style="fill:' + (active ? 'currentColor' : 'none') + ';" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
     }
-
     function parseNum(s) { return parseInt((s || '').replace(/\D/g, '')) || 0; }
-
     const monoColors = ['#FFF07C', '#80FF72', '#7EE8FA', '#EEC0C6', '#E58C8A'];
-    function getMonoBg(str) {
-      const code = (str || 'Ю').charCodeAt(0) || 0;
-      return monoColors[code % monoColors.length];
-    }
+    function getMonoBg(str) { return monoColors[((str || 'Ю').charCodeAt(0) || 0) % monoColors.length]; }
 
     function makeAirCard(item, isJob) {
       const key = (isJob ? 'j_' : 'r_') + item.id;
       const isFav = favs.includes(key);
-      const card = document.createElement('div'); card.className = 'air-card';
+      const card = document.createElement('div'); card.className = 'u-card';
       const brandTitle = isJob ? (item.company || 'Прямой работодатель') : (item.name || 'Специалист');
       const letter = (brandTitle[0] || 'Ю').toUpperCase();
       const sub = isJob
         ? brandTitle + (item.city ? ' • ' + item.city : '')
         : brandTitle + (item.age ? ', ' + item.age + ' лет' : '') + (item.city ? ' • ' + item.city : '');
 
-      let tagsHtml = '<span class="air-pill-badge">' + (catNames[item.category] || 'ЮНИТ') + '</span>';
-      if (isJob) {
-        const vb = parseVibe(item.vibe);
-        if (vb && !vb.legacy) {
-          if (vb.scale) tagsHtml += ' <span class="air-pill-badge">' + vb.scale + '</span>';
-          if (vb.bonuses && vb.bonuses[0]) tagsHtml += ' <span class="air-pill-badge" style="background:var(--c-yellow);color:#141416;">' + vb.bonuses[0] + '</span>';
+      let pillsHtml = '';
+      if (isJob && role === 'seeker') {
+        const myR = resumes.find(r => r.author_id === user.id && r.status !== 'archived');
+        if (myR) {
+          const pct = calcMatchScore(item, myR);
+          if (pct >= 45) pillsHtml += '<span class="u-pill match">Подходит на ' + pct + '%</span>';
         }
       }
+      pillsHtml += '<span class="u-pill">' + (catNames[item.category] || 'ЮВОРК') + '</span>';
+      if (isJob) {
+        if (item.schedule) pillsHtml += '<span class="u-pill">' + item.schedule + '</span>';
+        if (item.experience) pillsHtml += '<span class="u-pill">' + item.experience + '</span>';
+      }
+
+      const vb = isJob ? parseVibe(item.vibe) : null;
+      const dots = isJob
+        ? [
+            { bg: '#FFF07C', t: (vb && vb.scale) ? vb.scale[0] : 'К' },
+            { bg: '#7EE8FA', t: (vb && vb.pace) ? vb.pace[0] : 'Р' },
+            { bg: '#E58C8A', t: letter }
+          ]
+        : [
+            { bg: '#80FF72', t: 'О' },
+            { bg: '#EEC0C6', t: letter }
+          ];
+      const dotsHtml = dots.map(d => '<div class="u-dot" style="background:' + d.bg + ';">' + d.t + '</div>').join('');
 
       card.innerHTML =
-        '<div class="air-card-top">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-            '<div class="mono-badge" style="background:' + getMonoBg(brandTitle) + ';">' + letter + '</div>' +
-            '<div style="min-width:0;"><div class="air-card-sub" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div></div>' +
+        '<div class="u-card-head">' +
+          '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+            '<div class="u-brand-sq" style="background:' + getMonoBg(brandTitle) + ';">' + letter + '</div>' +
+            '<div style="min-width:0;">' +
+              '<div class="u-title">' + (item.title || '') + '</div>' +
+              '<div class="u-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div>' +
+            '</div>' +
           '</div>' +
-          '<button type="button" class="air-heart' + (isFav ? ' active' : '') + '">' + heartSVG(isFav) + '</button>' +
+          '<button type="button" class="u-heart' + (isFav ? ' active' : '') + '">' + heartSVG(isFav) + '</button>' +
         '</div>' +
-        '<div class="air-card-title">' + (item.title || '') + '</div>' +
-        '<div class="air-card-price" style="margin:6px 0 10px;">' + (item.salary || 'По договоренности') + '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + tagsHtml + '</div>';
+        '<div style="font-size:17px;font-weight:800;margin-bottom:10px;">' + (item.salary || 'По договоренности') + '</div>' +
+        '<div class="u-pills-row">' + pillsHtml + '</div>' +
+        '<div class="u-card-foot">' +
+          '<button type="button" class="u-pill-act">' + (isJob ? 'Подробнее' : 'Открыть резюме') + '</button>' +
+          '<div class="u-dots-stack">' + dotsHtml + '</div>' +
+        '</div>';
 
-      card.querySelector('.air-heart').onclick = e => {
+      card.querySelector('.u-heart').onclick = e => {
         e.stopPropagation(); haptic('light');
         favs = favs.includes(key) ? favs.filter(x => x !== key) : [...favs, key];
-        localStorage.setItem('unit_favs', JSON.stringify(favs)); renderAll();
+        localStorage.setItem('uwork_favs', JSON.stringify(favs)); renderAll();
       };
       card.onclick = () => showDetail(item, isJob);
       return card;
@@ -717,6 +844,7 @@
     function renderMain() {
       const el = document.getElementById('mainList'); el.innerHTML = '';
       const isJob = role === 'seeker';
+      const myR = isJob ? resumes.find(r => r.author_id === user.id && r.status !== 'archived') : null;
       let list = (isJob ? jobs : resumes).filter(it => {
         if (it.status === 'archived') return false;
         if (flt.cat !== 'all' && it.category !== flt.cat) return false;
@@ -742,10 +870,7 @@
       });
 
       if (sortMode === 'salary') list.sort((a, b) => parseNum(b.salary) - parseNum(a.salary));
-      else if (sortMode === 'default' && isJob) {
-        const myR = resumes.find(r => r.author_id === user.id && r.status !== 'archived');
-        if (myR) list.sort((a, b) => (b.category === myR.category ? 1 : 0) - (a.category === myR.category ? 1 : 0));
-      }
+      else if (sortMode === 'default' && isJob && myR) list.sort((a, b) => calcMatchScore(b, myR) - calcMatchScore(a, myR));
 
       document.getElementById('foundCounter').innerText = 'Найдено: ' + list.length;
       if (!list.length) { el.innerHTML = '<div class="empty-state">Ничего не найдено. Попробуйте изменить фильтры.</div>'; return; }
@@ -778,10 +903,52 @@
       if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
     }
 
+    function renderGroupedJobs(container, jobList, cityFilter, onCityChange) {
+      container.innerHTML = '';
+      if (jobList.length <= 7) {
+        jobList.forEach(j => container.appendChild(makeAirCard(j, true)));
+        return;
+      }
+      const cities = Array.from(new Set(jobList.map(j => (j.city || 'Другой город').split(' · ')[0].trim())));
+      const strip = document.createElement('div'); strip.className = 'mini-strip';
+      const allBtn = document.createElement('button'); allBtn.className = 'chip-pill';
+      if (cityFilter === 'all') { allBtn.style.background = 'var(--text)'; allBtn.style.color = 'var(--bg)'; }
+      allBtn.innerText = 'Все города (' + jobList.length + ')';
+      allBtn.onclick = () => onCityChange('all');
+      strip.appendChild(allBtn);
+
+      cities.forEach(c => {
+        const cnt = jobList.filter(j => (j.city || 'Другой город').split(' · ')[0].trim() === c).length;
+        const b = document.createElement('button'); b.className = 'chip-pill';
+        if (cityFilter === c) { b.style.background = 'var(--text)'; b.style.color = 'var(--bg)'; }
+        b.innerText = c + ' (' + cnt + ')';
+        b.onclick = () => onCityChange(c);
+        strip.appendChild(b);
+      });
+      container.appendChild(strip);
+
+      const filtered = cityFilter === 'all' ? jobList : jobList.filter(j => (j.city || 'Другой город').split(' · ')[0].trim() === cityFilter);
+      const groups = {};
+      filtered.forEach(j => { const k = j.category || 'other'; if (!groups[k]) groups[k] = []; groups[k].push(j); });
+
+      Object.keys(groups).forEach(catKey => {
+        const items = groups[catKey];
+        const gCities = Array.from(new Set(items.map(j => (j.city || 'Удаленно').split(' · ')[0].trim()))).join(', ');
+        const det = document.createElement('details'); det.className = 'form-card'; det.style.padding = '12px 14px';
+        det.innerHTML = '<summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div><div style="font-weight:800;font-size:14px;">' + (catNames[catKey] || 'Другое') + ' (' + items.length + ')</div>' +
+          '<div style="font-size:11px;color:var(--muted);margin-top:2px;">Города: ' + gCities + '</div></div>' +
+          '<span style="font-size:14px;font-weight:700;">⌄</span></summary><div class="grp-body" style="margin-top:12px;"></div>';
+        const gb = det.querySelector('.grp-body');
+        items.forEach(j => gb.appendChild(makeAirCard(j, true)));
+        container.appendChild(det);
+      });
+    }
+
     function showDetail(item, isJob) {
       const key = (isJob ? 'j_' : 'r_') + item.id;
       recentIds = [key, ...recentIds.filter(x => x !== key)].slice(0, 8);
-      localStorage.setItem('unit_recent', JSON.stringify(recentIds));
+      localStorage.setItem('uwork_recent', JSON.stringify(recentIds));
 
       if (isJob && item.author_id !== user.id) {
         const nextV = (parseInt(item.views) || 0) + 1; item.views = nextV;
@@ -796,14 +963,14 @@
       detFav.onclick = () => {
         haptic('light');
         favs = favs.includes(key) ? favs.filter(x => x !== key) : [...favs, key];
-        localStorage.setItem('unit_favs', JSON.stringify(favs));
+        localStorage.setItem('uwork_favs', JSON.stringify(favs));
         detFav.style.color = favs.includes(key) ? 'var(--c-coral)' : 'var(--text)';
         renderAll();
       };
 
       const body = document.getElementById('detailBody');
       const foot = document.getElementById('detailFooter');
-      const skillsHtml = item.skills ? '<div class="sec-divider"><h4 style="margin-bottom:8px;">Навыки</h4><div class="tags-cloud">' + item.skills.split(',').map(s => '<span class="air-tag">' + s.trim() + '</span>').join('') + '</div></div>' : '';
+      const skillsHtml = item.skills ? '<div class="sec-divider"><h4 style="margin-bottom:8px;">Навыки</h4><div style="display:flex;flex-wrap:wrap;gap:6px;">' + item.skills.split(',').map(s => '<span class="u-pill">' + s.trim() + '</span>').join('') + '</div></div>' : '';
 
       if (isJob) {
         const applied = apps.some(a => String(a.job_id) === String(item.id) && a.seeker_id === user.id);
@@ -821,24 +988,26 @@
             ['Дистанция', ['Через руководителя', 'Прямой контакт с основателем'], vb.dist],
             ['Цель', ['Стабильность и баланс', 'Карьерный взлёт'], vb.goal]
           ];
-          const bHtml = (vb.bonuses && vb.bonuses.length) ? '<div class="tags-cloud" style="margin-top:10px;">' + vb.bonuses.map(b => '<span class="air-tag" style="background:var(--c-yellow);color:#141416;">' + b + '</span>').join('') + '</div>' : '';
+          const bHtml = (vb.bonuses && vb.bonuses.length) ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">' + vb.bonuses.map(b => '<span class="u-pill" style="background:var(--c-yellow);color:#141417;">' + b + '</span>').join('') + '</div>' : '';
           dnaHtml = '<div class="sec-divider"><h4 style="margin-bottom:8px;">ДНК и атмосфера компании</h4>' +
             rows.map(r => '<div class="dna-row"><span style="color:var(--muted);">' + r[0] + '</span><div class="dna-pills">' + r[1].map(opt => '<span class="dna-pill' + (opt === r[2] ? ' on' : '') + '">' + opt + '</span>').join('') + '</div></div>').join('') +
             bHtml + '</div>';
-        } else if (vb && vb.legacy) {
-          dnaHtml = '<div style="padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);margin:12px 0;font-size:13px;"><b>ДНК компании:</b> ' + vb.legacy + '</div>';
         }
 
-        body.innerHTML = '<h1 style="font-size:24px;font-weight:800;line-height:1.25;margin-bottom:4px;">' + item.title + '</h1>' +
-          '<div style="font-size:18px;font-weight:800;margin-bottom:4px;">' + (item.salary || 'Доход по договоренности') + '</div>' +
-          '<div style="font-size:13px;color:var(--muted);">' + (item.city || 'Любой город') + '</div>' +
+        const hasMap = item.city && !item.city.toLowerCase().includes('удален');
+        body.innerHTML = '<h1 style="font-size:23px;font-weight:800;line-height:1.25;margin-bottom:4px;">' + item.title + '</h1>' +
+          '<div style="font-size:18px;font-weight:800;margin-bottom:6px;">' + (item.salary || 'Доход по договоренности') + '</div>' +
+          '<div id="openMapRow" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);cursor:pointer;">' +
+            '<svg class="ico-sm" style="width:14px;height:14px;stroke:var(--c-coral);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>' +
+            '<span style="text-decoration:' + (hasMap ? 'underline' : 'none') + ';">' + (item.city || 'Любой город') + (hasMap ? ' (на карте)' : '') + '</span>' +
+          '</div>' +
           '<div class="stats-box-3">' +
             '<div class="sb3-col"><div class="sb3-lbl">Занятость</div><div class="sb3-val">' + (item.employment || 'Полная') + '</div></div>' +
             '<div class="sb3-col"><div class="sb3-lbl">График</div><div class="sb3-val">' + (item.schedule || 'Гибкий') + '</div></div>' +
             '<div class="sb3-col"><div class="sb3-lbl">Опыт</div><div class="sb3-val">' + (item.experience || 'Любой') + '</div></div>' +
           '</div>' +
           '<div class="host-row" id="openCompCard">' +
-            '<div class="host-avatar" style="background:' + getMonoBg(compName) + ';">' + (compName[0] || 'Ю').toUpperCase() + '</div>' +
+            '<div class="u-brand-sq" style="background:' + getMonoBg(compName) + ';">' + (compName[0] || 'Ю').toUpperCase() + '</div>' +
             '<div style="flex:1;"><div style="font-weight:700;font-size:15px;">' + compName + '</div><div style="font-size:12px;color:var(--muted);">Прямой работодатель · Вакансий: ' + (jobs.filter(j => j.company === compName && j.status !== 'archived').length || 1) + '</div></div>' +
             '<svg class="ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
           '</div>' +
@@ -849,13 +1018,15 @@
           skillsHtml +
           (similar.length ? '<div class="sec-divider"><h4 style="margin-bottom:12px;">Похожие вакансии</h4><div id="simBox"></div></div>' : '');
 
+        document.getElementById('openMapRow').onclick = () => {
+          if (!hasMap) return;
+          const mapUrl = 'https:/' + '/yandex.ru/maps/?text=' + encodeURIComponent(item.city.replace(' · ', ', '));
+          if (tg && tg.openLink) tg.openLink(mapUrl); else window.open(mapUrl, '_blank');
+        };
         document.getElementById('openCompCard').onclick = () => openCompanyProfile(compName, item.author_id);
-        if (similar.length) {
-          const sb = document.getElementById('simBox');
-          similar.forEach(s => sb.appendChild(makeAirCard(s, true)));
-        }
+        if (similar.length) { const sb = document.getElementById('simBox'); similar.forEach(s => sb.appendChild(makeAirCard(s, true))); }
 
-        foot.innerHTML = '<div><div style="font-size:17px;font-weight:800;">' + (item.salary || 'По договоренности') + '</div><div style="font-size:11px;color:var(--muted);">Доход</div></div>' +
+        foot.innerHTML = '<div><div style="font-size:16px;font-weight:800;">' + (item.salary || 'По договоренности') + '</div><div style="font-size:11px;color:var(--muted);">Доход</div></div>' +
           '<button type="button" class="btn-coral" style="width:auto;padding:13px 26px;" id="detApplyBtn"' + (applied ? ' disabled' : '') + '>' + (applied ? 'Отклик отправлен' : 'Откликнуться') + '</button>';
         if (!applied) document.getElementById('detApplyBtn').onclick = () => openApplyWindow(item);
       } else {
@@ -865,16 +1036,16 @@
           if (arr.length) histHtml = '<div class="sec-divider"><h4 style="margin-bottom:8px;">Опыт работы</h4>' + arr.map(w => '<div style="margin-bottom:10px;"><b>' + w.role + '</b> · ' + w.comp + '<div style="font-size:12px;color:var(--muted);">' + w.period + '</div></div>').join('') + '</div>';
         } catch(e) {}
 
-        body.innerHTML = '<h1 style="font-size:24px;font-weight:800;line-height:1.25;margin-bottom:4px;">' + item.title + '</h1>' +
+        body.innerHTML = '<h1 style="font-size:23px;font-weight:800;line-height:1.25;margin-bottom:4px;">' + item.title + '</h1>' +
           '<div style="font-size:18px;font-weight:800;margin-bottom:4px;">' + (item.salary || 'Ожидания по договоренности') + '</div>' +
           '<div style="font-size:13px;color:var(--muted);">' + (item.name || 'Кандидат') + (item.age ? ', ' + item.age + ' лет' : '') + (item.city ? ' · ' + item.city : '') + '</div>' +
           (item.education ? '<div class="sec-divider"><h4 style="margin-bottom:6px;">Образование</h4><p style="font-size:14px;">' + item.education + '</p></div>' : '') +
           histHtml + skillsHtml +
           '<div class="sec-divider"><h4 style="margin-bottom:6px;">О себе</h4><p style="font-size:14px;line-height:1.55;white-space:pre-line;">' + (item.about || 'Не указано') + '</p></div>';
 
-        foot.innerHTML = '<div><div style="font-size:17px;font-weight:800;">' + (item.salary || 'По договоренности') + '</div><div style="font-size:11px;color:var(--muted);">Ожидания</div></div>' +
+        foot.innerHTML = '<div><div style="font-size:16px;font-weight:800;">' + (item.salary || 'По договоренности') + '</div><div style="font-size:11px;color:var(--muted);">Ожидания</div></div>' +
           '<button type="button" class="btn-coral" style="width:auto;padding:13px 26px;" id="detInviteBtn">Пригласить</button>';
-        document.getElementById('detInviteBtn').onclick = () => openTg(item.username, 'Здравствуйте! Нашли ваше резюме «' + item.title + '» на ЮНИТ.');
+        document.getElementById('detInviteBtn').onclick = () => openTg(item.username, 'Здравствуйте! Нашли ваше резюме «' + item.title + '» на ЮВОРК.');
       }
       openM('modal-detail');
     }
@@ -882,20 +1053,20 @@
     function openCompanyProfile(compName, authorId) {
       closeM('modal-detail');
       const compJobs = jobs.filter(j => (j.company === compName || (authorId && j.author_id === authorId)) && j.status !== 'archived');
-      const about = (compJobs[0] && compJobs[0].company_about) ? compJobs[0].company_about : 'Прямой работодатель на платформе ЮНИТ.';
+      const about = (compJobs[0] && compJobs[0].company_about) ? compJobs[0].company_about : 'Прямой работодатель на платформе ЮВОРК.';
       const b = document.getElementById('companyBody');
-      b.innerHTML = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">' +
-        '<div class="host-avatar" style="width:54px;height:54px;font-size:20px;background:' + getMonoBg(compName) + ';">' + (compName[0] || 'Ю').toUpperCase() + '</div>' +
+      b.innerHTML = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">' +
+        '<div class="u-brand-sq" style="width:52px;height:52px;font-size:20px;background:' + getMonoBg(compName) + ';">' + (compName[0] || 'Ю').toUpperCase() + '</div>' +
         '<div><h2 style="font-size:20px;font-weight:800;">' + compName + '</h2><div style="font-size:13px;color:var(--muted);">Открытых вакансий: ' + compJobs.length + '</div></div></div>' +
-        '<p style="font-size:14px;line-height:1.55;margin-bottom:20px;white-space:pre-line;">' + about + '</p>' +
+        '<p style="font-size:14px;line-height:1.55;margin-bottom:18px;white-space:pre-line;">' + about + '</p>' +
         '<h4 style="margin-bottom:12px;">Вакансии компании</h4><div id="compJobsList"></div>';
-      const list = document.getElementById('compJobsList');
-      compJobs.forEach(j => list.appendChild(makeAirCard(j, true)));
+      const listEl = document.getElementById('compJobsList');
+      let cFlt = 'all';
+      const redraw = c => { cFlt = c; renderGroupedJobs(listEl, compJobs, cFlt, redraw); };
+      redraw('all');
       openM('modal-company');
     }
-
     let activeJobToApply = null;
-
     function openApplyWindow(job) {
       activeJobToApply = job; closeM('modal-detail');
       document.getElementById('applyJobTitle').innerText = job.title + (job.company ? ' · ' + job.company : '');
@@ -903,7 +1074,7 @@
       const myResumes = resumes.filter(r => r.author_id === user.id && r.status !== 'archived');
       sel.innerHTML = myResumes.length
         ? myResumes.map(r => '<option value="' + r.id + '">' + r.title + ' (' + (r.salary || 'доход не указан') + ')</option>').join('')
-        : '<option value="">Отклик из профиля (' + user.name + ')</option>';
+        : '<option value="">Отклик из профиля (' + getDisplayName() + ')</option>';
 
       const scrBox = document.getElementById('screeningBox');
       if (job.screening_q && job.screening_q.trim()) {
@@ -920,12 +1091,12 @@
       const selId = document.getElementById('applyResumeSelect').value;
       const chosenRes = resumes.find(r => String(r.id) === String(selId));
       const scrAns = document.getElementById('screeningAInput').value.trim();
-      if (activeJobToApply.screening_q && !scrAns) return msgBox('Пожалуйста, ответьте на вопрос работодателя', true);
+      if (activeJobToApply.screening_q && !scrAns) return msgBox('Ответьте на вопрос работодателя', true);
 
       const note = document.getElementById('applyCoverIn').value.trim();
       let cover = chosenRes
         ? 'Резюме: ' + chosenRes.title + ' (' + (chosenRes.city || '') + '). Навыки: ' + (chosenRes.skills || 'не указаны') + '.\n' + (chosenRes.about || '')
-        : 'Отклик из профиля ЮНИТ';
+        : 'Отклик из профиля ЮВОРК';
       if (note) cover = 'Письмо: ' + note + '\n\n' + cover;
 
       this.disabled = true;
@@ -936,22 +1107,21 @@
           body: JSON.stringify({
             job_id: String(activeJobToApply.id), job_title: activeJobToApply.title,
             employer_id: activeJobToApply.author_id || 'unknown', seeker_id: user.id,
-            seeker_name: chosenRes ? chosenRes.name : user.name,
+            seeker_name: chosenRes ? chosenRes.name : getDisplayName(),
             seeker_username: chosenRes ? chosenRes.username : user.username,
             cover_letter: cover, screening_a: scrAns, status: 'new'
           })
         });
         if (!res.ok) throw new Error('Ошибка');
-        closeM('modal-apply'); msgBox('Отклик отправлен! Следите за статусом во вкладке «Отклики»');
-        await fetchAll();
+        closeM('modal-apply'); msgBox('Отклик отправлен'); await fetchAll();
       } catch (e) { msgBox('Не удалось отправить отклик', true); }
       finally { this.disabled = false; }
     };
 
-    document.querySelectorAll('#appFilterChips .saved-search-pill').forEach(btn => {
+    document.querySelectorAll('#appFilterChips .chip-pill').forEach(btn => {
       btn.onclick = function() {
         haptic('light');
-        document.querySelectorAll('#appFilterChips .saved-search-pill').forEach(b => { b.style.background = 'var(--surface)'; b.style.color = 'var(--text)'; });
+        document.querySelectorAll('#appFilterChips .chip-pill').forEach(b => { b.style.background = 'var(--surface)'; b.style.color = 'var(--text)'; });
         this.style.background = 'var(--text)'; this.style.color = 'var(--bg)';
         appFilter = this.dataset.ast; renderApps();
       };
@@ -973,25 +1143,30 @@
             body: JSON.stringify({ status: 'viewed' })
           }).catch(() => {});
         }
-        const card = document.createElement('div'); card.className = 'air-card';
-        const badgeStyle = a.status === 'invited' ? 'background:var(--c-mint);color:#141416;' : '';
+        const card = document.createElement('div'); card.className = 'u-card';
+        const badgeStyle = a.status === 'invited' ? 'background:var(--c-mint);color:#141417;' : '';
         if (isJob) {
           const job = jobs.find(j => String(j.id) === String(a.job_id));
-          card.innerHTML = '<div class="air-pill-badge" style="' + badgeStyle + '">' + (stLabels[a.status] || 'Доставлено') + '</div>' +
-            '<div class="air-card-title" style="margin-top:8px;">' + a.job_title + '</div>' +
-            '<div class="air-card-sub">' + (job ? job.company : 'Вакансия на ЮНИТ') + '</div>';
+          card.innerHTML = '<div class="u-pill" style="display:inline-block;' + badgeStyle + '">' + (stLabels[a.status] || 'Доставлено') + '</div>' +
+            '<div class="u-title" style="margin-top:8px;">' + a.job_title + '</div>' +
+            '<div class="u-sub">' + (job ? job.company : 'Вакансия на ЮВОРК') + '</div>';
           if (a.status === 'invited' && job) {
             const b = document.createElement('button'); b.className = 'btn-coral'; b.style.marginTop = '10px'; b.innerText = 'Открыть чат с работодателем';
-            b.onclick = e => { e.stopPropagation(); openTg(job.hr_username, 'Здравствуйте! Вы пригласили меня на вакансию «' + a.job_title + '» на ЮНИТ.'); };
+            b.onclick = e => { e.stopPropagation(); openTg(job.hr_username, 'Здравствуйте! Вы пригласили меня на вакансию «' + a.job_title + '» на ЮВОРК.'); };
             card.appendChild(b);
           }
         } else {
-          card.innerHTML = '<div class="air-pill-badge" style="' + badgeStyle + '">' + (stLabels[a.status] || 'Просмотрено') + '</div>' +
-            '<div class="air-card-title" style="margin-top:8px;">' + (a.seeker_name || 'Кандидат') + '</div>' +
-            '<div class="air-card-sub">На вакансию: ' + a.job_title + '</div>' +
-            (a.screening_a ? '<div style="padding:10px;border-radius:12px;background:var(--surface-2);font-size:13px;margin:8px 0;"><b>Ответ на вопрос:</b> ' + a.screening_a + '</div>' : '') +
-            '<p style="font-size:13px;color:var(--muted);margin:8px 0 12px;white-space:pre-line;">' + (a.cover_letter || '') + '</p>' +
-            '<div style="display:flex;gap:10px;"><button type="button" class="btn-coral inv-b" style="padding:10px;">Пригласить</button><button type="button" class="btn-outline rej-b">Отказать</button></div>';
+          const candRes = resumes.find(r => r.author_id === a.seeker_id && r.status !== 'archived');
+          card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div class="u-pill" style="' + badgeStyle + '">' + (stLabels[a.status] || 'Просмотрено') + '</div>' +
+              (candRes ? '<span style="font-size:12px;font-weight:700;text-decoration:underline;">Открыть резюме →</span>' : '') +
+            '</div>' +
+            '<div class="u-title" style="margin-top:8px;">' + (a.seeker_name || 'Кандидат') + '</div>' +
+            '<div class="u-sub">На вакансию: ' + a.job_title + '</div>' +
+            (a.screening_a ? '<div style="padding:10px;border-radius:12px;background:var(--surface-2);font-size:12px;margin:8px 0;"><b>Ответ на вопрос:</b> ' + a.screening_a + '</div>' : '') +
+            '<p style="font-size:12px;color:var(--muted);margin:8px 0 12px;white-space:pre-line;">' + (a.cover_letter || '') + '</p>' +
+            '<div style="display:flex;gap:8px;"><button type="button" class="btn-coral inv-b" style="padding:10px;">Пригласить</button><button type="button" class="btn-outline rej-b">Отказать</button></div>';
+          if (candRes) card.onclick = () => showDetail(candRes, false);
           card.querySelector('.inv-b').onclick = e => { e.stopPropagation(); setAppSt(a.id, 'invited', a.seeker_username, a.job_title); };
           card.querySelector('.rej-b').onclick = e => { e.stopPropagation(); setAppSt(a.id, 'rejected'); };
         }
@@ -1005,24 +1180,26 @@
         body: JSON.stringify({ status })
       });
       await fetchAll();
-      if (status === 'invited' && uname) openTg(uname, 'Здравствуйте! Приглашаем вас на собеседование по вакансии «' + title + '» на ЮНИТ.');
+      if (status === 'invited' && uname) openTg(uname, 'Здравствуйте! Приглашаем вас на собеседование по вакансии «' + title + '» на ЮВОРК.');
     }
 
     let workPlaces = [];
     function renderWorkBuilder() {
       const box = document.getElementById('workHistoryBuilder');
       box.innerHTML = workPlaces.map((w, i) =>
-        '<div style="padding:12px;border:1px solid var(--border-dark);border-radius:14px;margin-bottom:10px;background:var(--surface);">' +
-          '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:13px;">Место работы №' + (i + 1) + '</b><button type="button" class="btn-ghost" onclick="removeWorkPlace(' + i + ')">Удалить</button></div>' +
-          '<input type="text" class="input-air" style="margin-bottom:8px;" placeholder="Компания" value="' + (w.comp || '') + '" oninput="updateWorkPlace(' + i + ',\'comp\',this.value)">' +
-          '<input type="text" class="input-air" style="margin-bottom:8px;" placeholder="Должность" value="' + (w.role || '') + '" oninput="updateWorkPlace(' + i + ',\'role\',this.value)">' +
-          '<input type="text" class="input-air" style="margin-bottom:0;" placeholder="Период (например: 2023 — по н.в.)" value="' + (w.period || '') + '" oninput="updateWorkPlace(' + i + ',\'period\',this.value)">' +
+        '<div style="padding:10px;border:1px solid var(--border-dark);border-radius:12px;margin-bottom:8px;background:var(--bg);">' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:12px;">Место работы №' + (i + 1) + '</b><button type="button" class="btn-ghost" onclick="removeWorkPlace(' + i + ')">Удалить</button></div>' +
+          '<input type="text" class="input-air" style="margin-bottom:6px;" placeholder="Компания" value="' + (w.comp || '') + '" oninput="updateWorkPlace(' + i + ',\'comp\',this.value)">' +
+          '<input type="text" class="input-air" style="margin-bottom:6px;" placeholder="Должность" value="' + (w.role || '') + '" oninput="updateWorkPlace(' + i + ',\'role\',this.value)">' +
+          '<input type="text" class="input-air" placeholder="Период" value="' + (w.period || '') + '" oninput="updateWorkPlace(' + i + ',\'period\',this.value)">' +
         '</div>'
       ).join('');
     }
     window.updateWorkPlace = (i, key, val) => { workPlaces[i][key] = val; };
     window.removeWorkPlace = i => { workPlaces.splice(i, 1); renderWorkBuilder(); };
     document.getElementById('addWorkPlaceBtn').onclick = () => { workPlaces.push({ comp: '', role: '', period: '' }); renderWorkBuilder(); };
+
+    let profCityFlt = 'all';
     function renderProf() {
       const isJob = role === 'seeker';
       const mine = (isJob ? resumes : jobs).filter(x => x.author_id === user.id);
@@ -1040,49 +1217,69 @@
         const totalApps = myAppsList.length;
         const invited = myAppsList.filter(a => a.status === 'invited').length;
         const unread = myAppsList.filter(a => a.status === 'new').length;
-        const idealApps = Math.max(1, Math.round(views * 0.05));
+        const convRate = views > 0 ? ((totalApps / views) * 100).toFixed(1) : '0.0';
+        const idealApps = Math.max(1, Math.round(views * 0.06));
         const idealInv = Math.max(1, Math.round(totalApps * 0.25));
-        let score = 100, diag = 'Отличная воронка найма: отклики разбираются вовремя, условия привлекают кандидатов.';
-        if (views >= 20 && totalApps === 0) {
-          score = 45; diag = 'Низкая конверсия просмотров в отклики. Рекомендуем пересмотреть доход или заполнить 6 осей ДНК компании.';
+
+        let matchSum = 0, matchCnt = 0;
+        myAppsList.forEach(a => {
+          const jObj = mine.find(j => String(j.id) === String(a.job_id));
+          const rObj = resumes.find(r => r.author_id === a.seeker_id);
+          if (jObj && rObj) { matchSum += calcMatchScore(jObj, rObj); matchCnt++; }
+        });
+        const avgMatch = matchCnt > 0 ? Math.round(matchSum / matchCnt) : 0;
+
+        let baseReserve = 0;
+        resumes.filter(r => r.status !== 'archived').forEach(r => {
+          if (mine.some(j => j.status !== 'archived' && calcMatchScore(j, r) >= 70)) baseReserve++;
+        });
+
+        let score = 100, diag = 'Воронка найма работает сбалансированно: отклики разбираются вовремя.';
+        if (views < 50) {
+          diag = 'Идёт первичный сбор статистики. Точный индекс эффективности HR рассчитается после 50 просмотров (сейчас: ' + views + ').';
+        } else if (totalApps < idealApps * 0.5) {
+          score = 48; diag = 'Низкая конверсия просмотров в отклик (' + convRate + '%). Рекомендуем пересмотреть уровень дохода или уточнить 6 осей ДНК.';
         } else if (totalApps >= 3 && invited === 0) {
-          score = 38; diag = 'Узкое горлышко в работе HR: есть отклики (' + totalApps + '), но ни одного приглашения. Неразобранных заявок: ' + unread + '.';
+          score = 35; diag = 'Критическое узкое горлышко в работе HR: получено ' + totalApps + ' откликов, но 0 приглашений (не просмотрено: ' + unread + ').';
         }
-        const repText = 'Аудит найма ЮНИТ Бизнес:\n• Просмотров вакансий: ' + views + '\n• Откликов получено: ' + totalApps + ' (идеальный KPI: от ' + idealApps + ')\n• Приглашений на интервью: ' + invited + ' (идеальный KPI: от ' + idealInv + ')\n• Индекс эффективности HR: ' + score + '/100\nВывод: ' + diag;
+
+        const ownerNick = (accProfile && accProfile.ownerUser) ? accProfile.ownerUser : '';
+        const repText = 'ЮВОРК Бизнес · Официальный аудит найма (' + getDisplayName() + '):\n• Просмотров: ' + views + ' | Откликов: ' + totalApps + ' (конверсия ' + convRate + '%, норма KPI: ~' + idealApps + ')\n• Приглашений на интервью: ' + invited + ' (норма KPI: ~' + idealInv + ')\n• Среднее соответствие откликнувшихся: ' + (matchCnt ? avgMatch + '%' : 'нет данных') + '\n• Подходящих кандидатов (>70%) в базе ЮВОРК: ' + baseReserve + ' чел.\n• Индекс HR: ' + (views < 50 ? 'сбор данных' : score + '/100') + '\nВывод: ' + diag;
 
         auditBox.innerHTML =
-          '<div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;">' +
+          '<div class="form-card">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
               '<span style="font-weight:800;font-size:15px;">Аудит найма и KPI</span>' +
-              '<span class="air-pill-badge" style="background:var(--c-yellow);color:#141416;">Индекс: ' + score + '/100</span>' +
+              '<span class="u-pill" style="background:var(--c-yellow);color:#141417;">' + (views < 50 ? 'Сбор данных' : 'Индекс: ' + score + '/100') + '</span>' +
             '</div>' +
-            '<p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px;">' + diag + '</p>' +
-            '<div style="font-size:12px;background:var(--surface-2);padding:10px 12px;border-radius:12px;margin-bottom:12px;">' +
-              '<b>Идеальный KPI при ваших цифрах:</b> ~' + idealApps + ' откл. и ~' + idealInv + ' приглашений' +
+            '<p style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:10px;">' + diag + '</p>' +
+            '<div style="font-size:12px;background:var(--bg);padding:10px 12px;border-radius:12px;margin-bottom:10px;line-height:1.5;">' +
+              '<div><b>Идеальный KPI:</b> ~' + idealApps + ' откл. и ~' + idealInv + ' приглашений</div>' +
+              '<div><b>Среднее совпадение откликов:</b> ' + (matchCnt ? avgMatch + '%' : 'пока нет данных') + '</div>' +
+              '<div><b>В резерве базы ЮВОРК (>70%):</b> ' + baseReserve + ' чел.</div>' +
             '</div>' +
-            '<button type="button" class="btn-outline" style="width:100%;" id="copyAuditBtn">Скопировать отчет для собственника</button>' +
+            '<button type="button" class="btn-dark" style="padding:11px;font-size:13px;" id="sendOwnerAuditBtn">' + (ownerNick ? 'Отправить отчет руководителю (@' + ownerNick + ')' : 'Указать ник руководителя для отчета') + '</button>' +
           '</div>';
-        document.getElementById('copyAuditBtn').onclick = () => {
-          if (navigator.clipboard) navigator.clipboard.writeText(repText);
-          msgBox('KPI-отчет скопирован в буфер обмена');
+        document.getElementById('sendOwnerAuditBtn').onclick = () => {
+          if (!ownerNick) { openAccountModal(); return msgBox('Укажите Telegram-ник собственника в настройках'); }
+          openTg(ownerNick, repText);
         };
       } else { auditBox.style.display = 'none'; }
 
       const el = document.getElementById('myItemsList'); el.innerHTML = '';
       if (!mine.length) { el.innerHTML = '<div class="empty-state">У вас пока нет созданных анкет</div>'; return; }
 
-      mine.forEach(it => {
+      const renderMineCard = it => {
         const isArch = it.status === 'archived';
-        const c = document.createElement('div'); c.className = 'air-card';
-        c.innerHTML = '<div class="air-pill-badge">' + (isArch ? 'В архиве' : 'Опубликовано') + '</div>' +
-          '<div class="air-card-title" style="margin-top:8px;">' + it.title + '</div>' +
-          '<div class="air-card-price" style="margin:6px 0 12px;">' + (it.salary || 'По договоренности') + '</div>' +
+        const c = document.createElement('div'); c.className = 'u-card';
+        c.innerHTML = '<div class="u-pill" style="display:inline-block;">' + (isArch ? 'В архиве' : 'Опубликовано') + '</div>' +
+          '<div class="u-title" style="margin-top:8px;">' + it.title + '</div>' +
+          '<div style="font-size:15px;font-weight:800;margin:4px 0 10px;">' + (it.salary || 'По договоренности') + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
             '<button type="button" class="btn-outline edit-b">Редактировать</button>' +
             '<button type="button" class="btn-outline arch-b">' + (isArch ? 'Вернуть' : 'В архив') + '</button>' +
             '<button type="button" class="btn-ghost del-b" style="color:var(--c-coral);margin-left:auto;">Удалить</button>' +
           '</div>';
-
         const tbl = isJob ? 'resumes' : 'jobs';
         c.querySelector('.edit-b').onclick = e => { e.stopPropagation(); openEditForm(it, !isJob); };
         c.querySelector('.arch-b').onclick = async e => {
@@ -1098,19 +1295,61 @@
           await fetch(SUPABASE_URL + '/rest/v1/' + tbl + '?id=eq.' + it.id, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
           msgBox('Удалено'); fetchAll();
         };
-        el.appendChild(c);
-      });
+        return c;
+      };
+
+      if (!isJob && mine.length > 7) {
+        const cities = Array.from(new Set(mine.map(j => (j.city || 'Другой город').split(' · ')[0].trim())));
+        const strip = document.createElement('div'); strip.className = 'mini-strip';
+        const allB = document.createElement('button'); allB.className = 'chip-pill';
+        if (profCityFlt === 'all') { allB.style.background = 'var(--text)'; allB.style.color = 'var(--bg)'; }
+        allB.innerText = 'Все города (' + mine.length + ')';
+        allB.onclick = () => { profCityFlt = 'all'; renderProf(); };
+        strip.appendChild(allB);
+        cities.forEach(c => {
+          const b = document.createElement('button'); b.className = 'chip-pill';
+          if (profCityFlt === c) { b.style.background = 'var(--text)'; b.style.color = 'var(--bg)'; }
+          b.innerText = c;
+          b.onclick = () => { profCityFlt = c; renderProf(); };
+          strip.appendChild(b);
+        });
+        el.appendChild(strip);
+
+        const filtered = profCityFlt === 'all' ? mine : mine.filter(j => (j.city || 'Другой город').split(' · ')[0].trim() === profCityFlt);
+        const groups = {};
+        filtered.forEach(j => { const k = j.category || 'other'; if (!groups[k]) groups[k] = []; groups[k].push(j); });
+        Object.keys(groups).forEach(catKey => {
+          const items = groups[catKey];
+          const gCities = Array.from(new Set(items.map(j => (j.city || 'Удаленно').split(' · ')[0].trim()))).join(', ');
+          const det = document.createElement('details'); det.className = 'form-card';
+          det.innerHTML = '<summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><b>' + (catNames[catKey] || 'Другое') + ' (' + items.length + ')</b><div style="font-size:11px;color:var(--muted);">Города: ' + gCities + '</div></div><span>⌄</span></summary><div class="gb" style="margin-top:10px;"></div>';
+          const gb = det.querySelector('.gb');
+          items.forEach(it => gb.appendChild(renderMineCard(it)));
+          el.appendChild(det);
+        });
+      } else {
+        mine.forEach(it => el.appendChild(renderMineCard(it)));
+      }
     }
 
     document.getElementById('createNewBtn').onclick = () => {
       if (role === 'seeker') {
         document.getElementById('editResId').value = '';
         document.getElementById('resModalTitle').innerText = 'Новое резюме';
+        if (accProfile && accProfile.displayName) document.getElementById('resNameIn').value = accProfile.displayName;
+        if (user.username) document.getElementById('resUserIn').value = user.username;
         workPlaces = [{ comp: '', role: '', period: '' }];
         renderWorkBuilder(); openM('modal-post-res');
       } else {
         document.getElementById('editJobId').value = '';
         document.getElementById('jobModalTitle').innerText = 'Новая вакансия';
+        if (accProfile) {
+          if (accProfile.companyName) document.getElementById('jobCompanyIn').value = accProfile.companyName;
+          if (accProfile.city) document.getElementById('jobCityIn').value = accProfile.city;
+          if (accProfile.about) document.getElementById('jobCompAboutIn').value = accProfile.about;
+        }
+        if (user.username) document.getElementById('jobUserIn').value = user.username;
         openM('modal-post-job');
       }
     };
@@ -1131,7 +1370,9 @@
         document.getElementById('jVibeDist').value = vb.dist || 'Через руководителя';
         document.getElementById('jVibeGoal').value = vb.goal || 'Стабильность и баланс';
         document.querySelectorAll('.j-bonus').forEach(cb => cb.checked = (vb.bonuses || []).includes(cb.value));
-        document.getElementById('jobCityIn').value = it.city || '';
+        const cParts = (it.city || '').split(' · ');
+        document.getElementById('jobCityIn').value = cParts[0] || '';
+        document.getElementById('jobAddrIn').value = cParts[1] || '';
         document.getElementById('jobCatIn').value = it.category || 'it';
         document.getElementById('jobEmpIn').value = it.employment || 'Полная занятость';
         document.getElementById('jobSchedIn').value = it.schedule || 'Удаленно';
@@ -1174,7 +1415,8 @@
           dist: document.getElementById('jVibeDist').value, goal: document.getElementById('jVibeGoal').value,
           bonuses: Array.from(document.querySelectorAll('.j-bonus:checked')).map(c => c.value)
         }),
-        city: document.getElementById('jobCityIn').value.trim(), category: document.getElementById('jobCatIn').value,
+        city: [document.getElementById('jobCityIn').value.trim(), document.getElementById('jobAddrIn').value.trim()].filter(Boolean).join(' · '),
+        category: document.getElementById('jobCatIn').value,
         employment: document.getElementById('jobEmpIn').value, schedule: document.getElementById('jobSchedIn').value,
         experience: document.getElementById('jobExpIn').value, skills: document.getElementById('jobSkillsIn').value.trim(),
         desc: document.getElementById('jobDescIn').value.trim(), requirements: document.getElementById('jobReqIn').value.trim(),
@@ -1200,7 +1442,7 @@
       if (!title || !username) return msgBox('Укажите должность и ник в Telegram', true);
       const cleanWork = workPlaces.filter(w => w.comp.trim() || w.role.trim());
       const body = {
-        name: document.getElementById('resNameIn').value.trim() || user.name, title, salary: document.getElementById('resSalaryIn').value.trim(),
+        name: document.getElementById('resNameIn').value.trim() || getDisplayName(), title, salary: document.getElementById('resSalaryIn').value.trim(),
         city: document.getElementById('resCityIn').value.trim(), age: document.getElementById('resAgeIn').value.trim(),
         category: document.getElementById('resCatIn').value, education: document.getElementById('resEduIn').value.trim(),
         jobs_history: JSON.stringify(cleanWork), skills: document.getElementById('resSkillsIn').value.trim(),
